@@ -1,0 +1,335 @@
+import { z } from 'zod';
+import { prisma } from '../config/prisma.js';
+import { NotFoundError, BadRequestError } from '../utils/errors.js';
+import { successResponse } from '../utils/response.js';
+import { logAudit } from '../services/audit.service.js';
+
+export const updateProfileSchema = {
+  body: z.object({
+    department: z.string().min(2).optional(),
+    year: z.string().min(1).optional(),
+    bio: z.string().max(1000).optional(),
+    avatarUrl: z.string().optional(),
+    availability: z.string().max(255).optional(),
+    contactPreference: z.string().max(255).optional(),
+  }),
+};
+
+export const reportUserSchema = {
+  body: z.object({
+    reportedUserId: z.string().uuid(),
+    reason: z.string().min(3, 'Reason must be at least 3 characters'),
+    details: z.string().max(1000).optional(),
+  }),
+};
+
+export const getMyProfile = async (req, res, next) => {
+  try {
+    const profile = await prisma.studentProfile.findUnique({
+      where: { userId: req.user.id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+            isVerified: true,
+            verificationStatus: true,
+            createdAt: true,
+          },
+        },
+        skills: {
+          include: {
+            skill: {
+              include: { category: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundError('Student profile not found.');
+    }
+
+    return successResponse(res, 'Profile retrieved.', profile);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateMyProfile = async (req, res, next) => {
+  try {
+    const { department, year, bio, avatarUrl, availability, contactPreference } = req.body;
+
+    const profile = await prisma.studentProfile.update({
+      where: { userId: req.user.id },
+      data: {
+        ...(department && { department: department.trim() }),
+        ...(year && { year: year.trim() }),
+        ...(bio !== undefined && { bio: bio.trim() }),
+        ...(avatarUrl !== undefined && { avatarUrl: avatarUrl.trim() }),
+        ...(availability !== undefined && { availability: availability.trim() }),
+        ...(contactPreference !== undefined && { contactPreference: contactPreference.trim() }),
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            isVerified: true,
+            role: true,
+          },
+        },
+        skills: {
+          include: {
+            skill: {
+              include: { category: true },
+            },
+          },
+        },
+      },
+    });
+
+    return successResponse(res, 'Profile updated successfully.', profile);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getStudentPublicProfile = async (req, res, next) => {
+  try {
+    const { studentId } = req.params;
+
+    // Check if the student exists and is not suspended
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      include: {
+        profile: {
+          include: {
+            skills: {
+              include: {
+                skill: {
+                  include: { category: true },
+                },
+              },
+            },
+          },
+        },
+        feedbacksReceived: {
+          include: {
+            author: { select: { fullName: true } },
+            skill: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        },
+      },
+    });
+
+    if (!student || student.isSuspended) {
+      throw new NotFoundError('Student profile not found or unavailable.');
+    }
+
+    // Check if viewing user has blocked or is blocked by this student
+    if (req.user) {
+      const isBlocked = await prisma.blockedUser.findFirst({
+        where: {
+          OR: [
+            { blockerId: req.user.id, blockedId: studentId },
+            { blockerId: studentId, blockedId: req.user.id },
+          ],
+        },
+      });
+      if (isBlocked) {
+        throw new NotFoundError('Student profile is unavailable.');
+      }
+    }
+
+    // Public sanitized representation (do NOT leak sensitive contact info)
+    const publicData = {
+      id: student.id,
+      fullName: student.fullName,
+      role: student.role,
+      isVerified: student.isVerified,
+      createdAt: student.createdAt,
+      profile: student.profile
+        ? {
+            id: student.profile.id,
+            department: student.profile.department,
+            year: student.profile.year,
+            bio: student.profile.bio,
+            avatarUrl: student.profile.avatarUrl,
+            availability: student.profile.availability,
+            karmaScore: student.profile.karmaScore,
+            totalExchanges: student.profile.totalExchanges,
+            skills: student.profile.skills.map((s) => ({
+              id: s.id,
+              skillId: s.skillId,
+              name: s.skill.name,
+              category: s.skill.category.name,
+              type: s.type, // TEACH or LEARN
+              proficiency: s.proficiency,
+              description: s.description,
+            })),
+          }
+        : null,
+      recentFeedback: student.feedbacksReceived.map((f) => ({
+        id: f.id,
+        rating: f.rating,
+        comment: f.comment,
+        authorName: f.author.fullName,
+        skillName: f.skill?.name,
+        createdAt: f.createdAt,
+      })),
+    };
+
+    return successResponse(res, 'Student public profile retrieved.', publicData);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const blockUser = async (req, res, next) => {
+  try {
+    const { targetUserId } = req.params;
+    if (targetUserId === req.user.id) {
+      throw new BadRequestError('You cannot block yourself.');
+    }
+
+    await prisma.blockedUser.upsert({
+      where: {
+        blockerId_blockedId: {
+          blockerId: req.user.id,
+          blockedId: targetUserId,
+        },
+      },
+      update: {},
+      create: {
+        blockerId: req.user.id,
+        blockedId: targetUserId,
+      },
+    });
+
+    await logAudit({
+      actorId: req.user.id,
+      action: 'USER_BLOCKED',
+      targetType: 'User',
+      targetId: targetUserId,
+      req,
+    });
+
+    return successResponse(res, 'User blocked successfully.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const unblockUser = async (req, res, next) => {
+  try {
+    const { targetUserId } = req.params;
+
+    await prisma.blockedUser.deleteMany({
+      where: {
+        blockerId: req.user.id,
+        blockedId: targetUserId,
+      },
+    });
+
+    return successResponse(res, 'User unblocked successfully.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reportUser = async (req, res, next) => {
+  try {
+    const { reportedUserId, reason, details } = req.body;
+    if (reportedUserId === req.user.id) {
+      throw new BadRequestError('You cannot report yourself.');
+    }
+
+    const report = await prisma.report.create({
+      data: {
+        reporterId: req.user.id,
+        reportedUserId,
+        reason,
+        details: details || null,
+      },
+    });
+
+    await logAudit({
+      actorId: req.user.id,
+      action: 'USER_REPORTED',
+      targetType: 'Report',
+      targetId: report.id,
+      details: { reportedUserId, reason },
+      req,
+    });
+
+    return successResponse(res, 'Report submitted successfully. Campus moderators will review it shortly.', report, 201);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getBlockedUsers = async (req, res, next) => {
+  try {
+    const blocks = await prisma.blockedUser.findMany({
+      where: { blockerId: req.user.id },
+      include: {
+        blocked: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            profile: { select: { department: true, year: true } },
+          },
+        },
+      },
+    });
+
+    return successResponse(res, 'Blocked users list.', blocks);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deactivateMyAccount = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    // Check if there are active exchange requests
+    const activeExchanges = await prisma.exchangeRequest.count({
+      where: {
+        OR: [{ senderId: userId }, { receiverId: userId }],
+        status: { in: ['PENDING', 'ACCEPTED'] },
+      },
+    });
+
+    if (activeExchanges > 0) {
+      throw new BadRequestError(
+        'Cannot deactivate account while you have active or pending skill exchanges. Please complete or cancel them first.'
+      );
+    }
+
+    await prisma.user.delete({
+      where: { id: userId },
+    });
+
+    await logAudit({
+      actorId: userId,
+      action: 'USER_ACCOUNT_DEACTIVATED',
+      targetType: 'User',
+      targetId: userId,
+      req,
+    });
+
+    return successResponse(res, 'Account and student profile successfully deactivated.');
+  } catch (error) {
+    next(error);
+  }
+};
+

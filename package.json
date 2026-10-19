@@ -1,0 +1,12 @@
+{
+  "name": "skillswap-campus",
+  "version": "1.0.0",
+  "description": "SkillSwap Campus - Peer-to-peer student skill sharing platform",
+  "private": true,
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "build": "npm --prefix client run build"
+  }
+}

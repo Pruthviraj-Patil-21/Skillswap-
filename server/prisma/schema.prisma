@@ -1,0 +1,339 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  STUDENT
+  PLATFORM_ADMIN
+  COLLEGE_ADMIN
+  TECHNICAL_ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SkillType {
+  TEACH
+  LEARN
+}
+
+enum Proficiency {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  COMPLETED
+}
+
+enum SessionStatus {
+  PROPOSED
+  CONFIRMED
+  RESCHEDULED
+  CANCELLED
+}
+
+enum LocationType {
+  IN_PERSON
+  ONLINE
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum NotificationType {
+  REQUEST_RECEIVED
+  REQUEST_ACCEPTED
+  REQUEST_DECLINED
+  REQUEST_CANCELLED
+  REQUEST_COMPLETED
+  SESSION_SCHEDULED
+  SESSION_UPDATED
+  NEW_MESSAGE
+  SYSTEM_ALERT
+  VERIFICATION_UPDATE
+}
+
+model User {
+  id                 String             @id @default(uuid())
+  email              String             @unique
+  passwordHash       String
+  fullName           String
+  role               Role               @default(STUDENT)
+  isVerified         Boolean            @default(false)
+  verificationStatus VerificationStatus @default(PENDING)
+  verificationNotes  String?
+  collegeId          String?
+  studentIdCardUrl   String?
+  isSuspended        Boolean            @default(false)
+  suspensionReason   String?
+  lastLoginAt        DateTime?
+  resetPasswordToken String?
+  resetPasswordExpires DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  profile            StudentProfile?
+  sentRequests       ExchangeRequest[]  @relation("SentRequests")
+  receivedRequests   ExchangeRequest[]  @relation("ReceivedRequests")
+  conversations1     Conversation[]     @relation("ConversationUser1")
+  conversations2     Conversation[]     @relation("ConversationUser2")
+  messages           Message[]
+  feedbacksGiven     Feedback[]         @relation("FeedbackAuthor")
+  feedbacksReceived  Feedback[]         @relation("FeedbackRecipient")
+  reportsSubmitted   Report[]           @relation("Reporter")
+  reportsAgainst     Report[]           @relation("ReportedUser")
+  resolvedReports    Report[]           @relation("ReportResolver")
+  blockedUsers       BlockedUser[]      @relation("Blocker")
+  blockedByUsers     BlockedUser[]      @relation("Blocked")
+  notifications      Notification[]
+  auditLogs          AuditLog[]         @relation("AuditActor")
+  sessionsProposed   SessionDetail[]    @relation("SessionProposer")
+
+  @@index([email])
+  @@index([role])
+  @@index([verificationStatus])
+}
+
+model StudentProfile {
+  id                String       @id @default(uuid())
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department        String
+  year              String
+  bio               String?
+  avatarUrl         String?
+  availability      String?
+  contactPreference String?
+  karmaScore        Float        @default(5.0)
+  totalExchanges    Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  skills            UserSkill[]
+
+  @@index([department])
+  @@index([year])
+}
+
+model SkillCategory {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  icon        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  skills      Skill[]
+}
+
+model Skill {
+  id          String          @id @default(uuid())
+  name        String          @unique
+  categoryId  String
+  category    SkillCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  description String?
+  embedding   String?         // JSON representation of embedding vector
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  userSkills       UserSkill[]
+  requestsOffered  ExchangeRequest[] @relation("SkillOffered")
+  requestsWanted   ExchangeRequest[] @relation("SkillWanted")
+  feedbacks        Feedback[]
+
+  @@index([categoryId])
+  @@index([name])
+}
+
+model UserSkill {
+  id          String         @id @default(uuid())
+  profileId   String
+  profile     StudentProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skillId     String
+  skill       Skill          @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  type        SkillType
+  proficiency Proficiency    @default(INTERMEDIATE)
+  description String?
+  embedding   String?        // Vector embedding cache for description
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([profileId, skillId, type])
+  @@index([skillId])
+  @@index([type])
+}
+
+model ExchangeRequest {
+  id              String        @id @default(uuid())
+  senderId        String
+  sender          User          @relation("SentRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId      String
+  receiver        User          @relation("ReceivedRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+  skillOfferedId  String?
+  skillOffered    Skill?        @relation("SkillOffered", fields: [skillOfferedId], references: [id], onDelete: SetNull)
+  skillWantedId   String
+  skillWanted     Skill         @relation("SkillWanted", fields: [skillWantedId], references: [id], onDelete: Restrict)
+  status          RequestStatus @default(PENDING)
+  message         String?
+  statusReason    String?
+  completedAt     DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  conversation    Conversation?
+  sessionDetail   SessionDetail?
+  feedbacks       Feedback[]
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([status])
+}
+
+model Conversation {
+  id                String          @id @default(uuid())
+  exchangeRequestId String          @unique
+  exchangeRequest   ExchangeRequest @relation(fields: [exchangeRequestId], references: [id], onDelete: Cascade)
+  participant1Id    String
+  participant1      User            @relation("ConversationUser1", fields: [participant1Id], references: [id], onDelete: Cascade)
+  participant2Id    String
+  participant2      User            @relation("ConversationUser2", fields: [participant2Id], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  messages          Message[]
+
+  @@index([participant1Id])
+  @@index([participant2Id])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content        String
+  isRead         Boolean      @default(false)
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model SessionDetail {
+  id                String          @id @default(uuid())
+  exchangeRequestId String          @unique
+  exchangeRequest   ExchangeRequest @relation(fields: [exchangeRequestId], references: [id], onDelete: Cascade)
+  proposedById      String
+  proposedBy        User            @relation("SessionProposer", fields: [proposedById], references: [id], onDelete: Cascade)
+  scheduledAt       DateTime?
+  locationType      LocationType    @default(ONLINE)
+  locationDetails   String?
+  meetingUrl        String?
+  notes             String?
+  status            SessionStatus   @default(PROPOSED)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model Feedback {
+  id                String          @id @default(uuid())
+  exchangeRequestId String
+  exchangeRequest   ExchangeRequest @relation(fields: [exchangeRequestId], references: [id], onDelete: Cascade)
+  authorId          String
+  author            User            @relation("FeedbackAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  recipientId       String
+  recipient         User            @relation("FeedbackRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  rating            Int             // 1 to 5
+  comment           String?
+  skillId           String?
+  skill             Skill?          @relation(fields: [skillId], references: [id], onDelete: SetNull)
+  createdAt         DateTime        @default(now())
+
+  @@unique([exchangeRequestId, authorId])
+  @@index([recipientId])
+  @@index([exchangeRequestId])
+}
+
+model Report {
+  id             String       @id @default(uuid())
+  reporterId     String
+  reporter       User         @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUserId String
+  reportedUser   User         @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: Cascade)
+  reason         String
+  details        String?
+  status         ReportStatus @default(PENDING)
+  adminNotes     String?
+  resolvedById   String?
+  resolvedBy     User?        @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([status])
+}
+
+model BlockedUser {
+  id        String   @id @default(uuid())
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      NotificationType @default(SYSTEM_ALERT)
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  targetType String
+  targetId   String?
+  details    String?  // JSON stringified details
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}
