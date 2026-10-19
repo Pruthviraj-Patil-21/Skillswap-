@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Users,
   UserCheck,
@@ -14,7 +15,6 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { api } from '../../services/api.js';
-import { Card } from '../../components/common/Card.jsx';
 import { Badge } from '../../components/common/Badge.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
@@ -46,9 +46,9 @@ export function AdminOverview() {
   const recentLogs = data?.recentAuditLogs || [];
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8 pb-16">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Campus Governance Overview</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Campus Governance Overview</h1>
         <p className="text-sm text-slate-500 mt-1">
           Platform health, verification backlog, and moderation metrics for Apex Institute of Technology
         </p>
@@ -56,62 +56,83 @@ export function AdminOverview() {
 
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card className="p-4 space-y-1">
+        <motion.div
+          whileHover={{ y: -2 }}
+          className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 space-y-2"
+        >
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Students</span>
-            <Users className="w-4 h-4 text-brand-600" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Students</span>
+            <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{stats.totalStudents || 0}</p>
-          <p className="text-[11px] text-emerald-600 font-medium">
+          <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{stats.totalStudents || 0}</p>
+          <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3" />
             {stats.verifiedStudents || 0} Verified Accounts
           </p>
-        </Card>
+        </motion.div>
 
-        <Card className="p-4 space-y-1">
+        <motion.div
+          whileHover={{ y: -2 }}
+          className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 space-y-2"
+        >
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Pending Verification</span>
-            <UserCheck className="w-4 h-4 text-amber-600" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pending Verification</span>
+            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <UserCheck className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{stats.pendingVerifications || 0}</p>
+          <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{stats.pendingVerifications || 0}</p>
           <Link
             to="/admin/verification"
-            className="text-[11px] font-semibold text-brand-600 hover:underline block"
+            className="text-[11px] font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1 pt-0.5 group"
           >
-            Review Queue →
+            Review Queue <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
           </Link>
-        </Card>
+        </motion.div>
 
-        <Card className="p-4 space-y-1">
+        <motion.div
+          whileHover={{ y: -2 }}
+          className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 space-y-2"
+        >
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Exchanges</span>
-            <Repeat className="w-4 h-4 text-violet-600" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Exchanges</span>
+            <div className="w-8 h-8 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+              <Repeat className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{stats.totalRequests || 0}</p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{stats.totalRequests || 0}</p>
+          <p className="text-[11px] text-slate-500 font-medium">
             {stats.completedExchanges || 0} Confirmed Completed
           </p>
-        </Card>
+        </motion.div>
 
-        <Card className="p-4 space-y-1">
+        <motion.div
+          whileHover={{ y: -2 }}
+          className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 space-y-2"
+        >
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-semibold uppercase tracking-wider">Unresolved Reports</span>
-            <AlertTriangle className="w-4 h-4 text-rose-600" />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Unresolved Reports</span>
+            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{stats.unresolvedReports || 0}</p>
+          <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{stats.unresolvedReports || 0}</p>
           <Link
             to="/admin/reports"
-            className="text-[11px] font-semibold text-rose-600 hover:underline block"
+            className="text-[11px] font-semibold text-rose-600 hover:text-rose-700 flex items-center gap-1 pt-0.5 group"
           >
-            Moderate Reports →
+            Moderate Reports <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
           </Link>
-        </Card>
+        </motion.div>
       </div>
 
       {/* Two Column Layout: Popular Skills & Audit Log */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Popular Skills */}
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-brand-600" />
               Most Popular Skills on Campus
@@ -123,12 +144,12 @@ export function AdminOverview() {
 
           <div className="divide-y divide-slate-100">
             {popularSkills.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No skill data available.</p>
+              <p className="text-xs text-slate-400 py-6 text-center">No skill data available.</p>
             ) : (
               popularSkills.map((ps, idx) => (
                 <div key={ps.id} className="py-3 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-3">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 font-bold text-slate-500 flex items-center justify-center text-[11px]">
+                    <span className="w-6 h-6 rounded-full bg-slate-100 font-bold text-slate-600 flex items-center justify-center text-xs">
                       {idx + 1}
                     </span>
                     <div>
@@ -143,26 +164,26 @@ export function AdminOverview() {
               ))
             )}
           </div>
-        </Card>
+        </div>
 
         {/* Recent Audit Activities */}
-        <Card className="p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <FileText className="w-4 h-4 text-violet-600" />
               Recent Administrative Activity
             </h2>
-            <Link to="/admin/audit" className="text-xs font-semibold text-brand-600 hover:underline">
+            <Link to="/admin/audit" className="text-xs font-semibold text-brand-600 hover:text-brand-700">
               Full Log →
             </Link>
           </div>
 
           <div className="space-y-3">
             {recentLogs.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No audit logs recorded yet.</p>
+              <p className="text-xs text-slate-400 py-6 text-center">No audit logs recorded yet.</p>
             ) : (
               recentLogs.map((log) => (
-                <div key={log.id} className="p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                <div key={log.id} className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 text-xs hover:border-slate-200 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-800 font-mono text-[11px]">
                       {log.action}
@@ -171,14 +192,14 @@ export function AdminOverview() {
                       {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Actor: {log.actor?.fullName || 'System'} ({log.actor?.role || 'SYSTEM'})
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Actor: <span className="font-medium text-slate-700">{log.actor?.fullName || 'System'}</span> ({log.actor?.role || 'SYSTEM'})
                   </p>
                 </div>
               ))
             )}
           </div>
-        </Card>
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,14 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { NotFoundError, BadRequestError } from '../utils/errors.js';
 import { successResponse } from '../utils/response.js';
 import { logAudit } from '../services/audit.service.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadDir = path.join(__dirname, '../../uploads/avatars');
 
 export const updateProfileSchema = {
   body: z.object({
@@ -328,6 +334,117 @@ export const deactivateMyAccount = async (req, res, next) => {
     });
 
     return successResponse(res, 'Account and student profile successfully deactivated.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Upload student display picture (DP) / avatar
+ * Supports multipart/form-data upload or base64 JSON payload
+ */
+export const uploadAvatar = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+    let avatarUrl = '';
+
+    if (req.file) {
+      avatarUrl = `/uploads/avatars/${req.file.filename}`;
+    } else if (req.body?.avatarBase64) {
+      const match = req.body.avatarBase64.match(/^data:image\/(jpeg|png|webp);base64,(.+)$/);
+      if (!match) {
+        throw new BadRequestError('Invalid image data. Only JPEG, PNG, or WebP base64 images are supported.');
+      }
+      const ext = match[1] === 'jpeg' ? '.jpg' : `.${match[1]}`;
+      const buffer = Buffer.from(match[2], 'base64');
+      if (buffer.length > 5 * 1024 * 1024) {
+        throw new BadRequestError('Avatar image must be smaller than 5 MB.');
+      }
+
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+
+      const filename = `avatar-${userId.slice(0, 8)}-${Date.now()}-${Math.round(Math.random() * 1e4)}${ext}`;
+      fs.writeFileSync(path.join(uploadDir, filename), buffer);
+      avatarUrl = `/uploads/avatars/${filename}`;
+    } else {
+      throw new BadRequestError('No avatar image file or base64 data provided.');
+    }
+
+    // Remove prior uploaded image if local file exists
+    const currentProfile = await prisma.studentProfile.findUnique({
+      where: { userId },
+      select: { avatarUrl: true },
+    });
+
+    if (currentProfile?.avatarUrl && currentProfile.avatarUrl.startsWith('/uploads/avatars/')) {
+      const oldFilename = path.basename(currentProfile.avatarUrl);
+      const oldPath = path.join(uploadDir, oldFilename);
+      if (fs.existsSync(oldPath)) {
+        try {
+          fs.unlinkSync(oldPath);
+        } catch {
+          // non-critical cleanup failure
+        }
+      }
+    }
+
+    // Update database record
+    const updated = await prisma.studentProfile.update({
+      where: { userId },
+      data: { avatarUrl },
+      include: {
+        user: {
+          select: {
+            id: true,
+            fullName: true,
+            email: true,
+            role: true,
+          },
+        },
+      },
+    });
+
+    return successResponse(res, 'Profile avatar uploaded successfully.', {
+      avatarUrl,
+      profile: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Remove student profile picture
+ */
+export const deleteAvatar = async (req, res, next) => {
+  try {
+    const userId = req.user.id;
+
+    const currentProfile = await prisma.studentProfile.findUnique({
+      where: { userId },
+      select: { avatarUrl: true },
+    });
+
+    if (currentProfile?.avatarUrl && currentProfile.avatarUrl.startsWith('/uploads/avatars/')) {
+      const oldFilename = path.basename(currentProfile.avatarUrl);
+      const oldPath = path.join(uploadDir, oldFilename);
+      if (fs.existsSync(oldPath)) {
+        try {
+          fs.unlinkSync(oldPath);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    await prisma.studentProfile.update({
+      where: { userId },
+      data: { avatarUrl: null },
+    });
+
+    return successResponse(res, 'Profile picture removed successfully.');
   } catch (error) {
     next(error);
   }

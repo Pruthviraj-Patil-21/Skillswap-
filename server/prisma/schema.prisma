@@ -69,6 +69,21 @@ enum NotificationType {
   NEW_MESSAGE
   SYSTEM_ALERT
   VERIFICATION_UPDATE
+  POST_LIKE
+  POST_COMMENT
+}
+
+enum AchievementCategory {
+  ACADEMIC
+  CERTIFICATE
+  PROJECT
+  HACKATHON
+  INTERNSHIP
+  COMPETITION
+  COURSE
+  WORKSHOP
+  MILESTONE
+  OTHER
 }
 
 model User {
@@ -106,6 +121,9 @@ model User {
   notifications      Notification[]
   auditLogs          AuditLog[]         @relation("AuditActor")
   sessionsProposed   SessionDetail[]    @relation("SessionProposer")
+  posts              Post[]             @relation("UserPosts")
+  postLikes          PostLike[]         @relation("UserPostLikes")
+  postComments       PostComment[]      @relation("UserPostComments")
 
   @@index([email])
   @@index([role])
@@ -158,6 +176,7 @@ model Skill {
   requestsOffered  ExchangeRequest[] @relation("SkillOffered")
   requestsWanted   ExchangeRequest[] @relation("SkillWanted")
   feedbacks        Feedback[]
+  postSkills       PostSkill[]
 
   @@index([categoryId])
   @@index([name])
@@ -337,3 +356,68 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
 }
+
+model Post {
+  id            String              @id @default(uuid())
+  authorId      String
+  author        User                @relation("UserPosts", fields: [authorId], references: [id], onDelete: Cascade)
+  title         String
+  description   String
+  category      AchievementCategory @default(OTHER)
+  mediaUrls     String[]            @default([])
+  likesCount    Int                 @default(0)
+  commentsCount Int                 @default(0)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  skills   PostSkill[]
+  likes    PostLike[]
+  comments PostComment[]
+
+  @@index([authorId])
+  @@index([category])
+  @@index([createdAt])
+  @@index([likesCount])
+}
+
+model PostSkill {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  skillId   String
+  skill     Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, skillId])
+  @@index([skillId])
+  @@index([postId])
+}
+
+model PostLike {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation("UserPostLikes", fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+  @@index([postId])
+  @@index([userId])
+}
+
+model PostComment {
+  id        String   @id @default(uuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation("UserPostComments", fields: [authorId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([createdAt])
+}
+

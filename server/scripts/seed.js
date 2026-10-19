@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('[Seed] Starting database seeding for SkillSwap Campus...');
 
-  // 1. Clear existing data in reverse dependency order
+  // 1. Clear existing data in reverse dependency order (preserve real user premjadhav111111@apex.edu)
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.feedback.deleteMany();
@@ -20,74 +20,64 @@ async function main() {
   await prisma.userSkill.deleteMany();
   await prisma.skill.deleteMany();
   await prisma.skillCategory.deleteMany();
-  await prisma.studentProfile.deleteMany();
-  await prisma.user.deleteMany();
+  await prisma.studentProfile.deleteMany({
+    where: { user: { email: { not: 'premjadhav111111@apex.edu' } } },
+  });
+  await prisma.user.deleteMany({
+    where: { email: { not: 'premjadhav111111@apex.edu' } },
+  });
 
-  console.log('[Seed] Cleared old records.');
+  console.log('[Seed] Cleared old test records, preserved Prem Jadhav account.');
 
   // Common password hash for test accounts: 'Password123!'
   const defaultPasswordHash = await bcrypt.hash('Password123!', 10);
 
-  // 2. Create Skill Categories
-  const categoriesData = [
-    { name: 'Software Development', icon: 'Code', description: 'Web, mobile, desktop, and backend development' },
-    { name: 'AI & Data Science', icon: 'Brain', description: 'Machine learning, data analysis, deep learning, and statistics' },
-    { name: 'Design & UI/UX', icon: 'Palette', description: 'Product design, Figma, wireframing, and user research' },
-    { name: 'Cloud & DevOps', icon: 'Cloud', description: 'AWS, Docker, CI/CD, and Linux administration' },
-    { name: 'Academics & Mathematics', icon: 'BookOpen', description: 'Calculus, linear algebra, discrete math, and algorithms' },
-    { name: 'Languages & Communication', icon: 'Languages', description: 'Technical writing, public speaking, and foreign languages' },
-    { name: 'Hardware & Embedded', icon: 'Cpu', description: 'Arduino, IoT, robotics, and circuit design' },
-  ];
+  // 2. Create Skill Categories & Skills from comprehensive catalogue
+  const { CATEGORIES_DATA } = await import('./seed-skills.js');
 
   const categories = {};
-  for (const cat of categoriesData) {
-    const created = await prisma.skillCategory.create({ data: cat });
-    categories[cat.name] = created;
-  }
-  console.log(`[Seed] Created ${Object.keys(categories).length} skill categories.`);
-
-  // 3. Create Skills with embeddings
-  const skillsData = [
-    // Software Development
-    { name: 'React.js', category: 'Software Development', desc: 'Modern frontend development with React, hooks, component state, and Tailwind CSS.' },
-    { name: 'Flutter', category: 'Software Development', desc: 'Cross-platform mobile app development with Dart, responsive widgets, and state management.' },
-    { name: 'Node.js & Express', category: 'Software Development', desc: 'Backend REST API development, middleware, JWT authentication, and database access.' },
-    { name: 'Android (Kotlin)', category: 'Software Development', desc: 'Native Android application development using Kotlin, Jetpack Compose, and Coroutines.' },
-    { name: 'Data Structures & Algorithms', category: 'Software Development', desc: 'Mastering arrays, trees, graphs, dynamic programming, and interview prep in C++/Java.' },
-    
-    // AI & Data Science
-    { name: 'Python for Data Science', category: 'AI & Data Science', desc: 'Data manipulation and analysis using NumPy, Pandas, Matplotlib, and Jupyter Notebooks.' },
-    { name: 'Machine Learning Fundamentals', category: 'AI & Data Science', desc: 'Supervised and unsupervised learning, Scikit-learn, regression, clustering, and model evaluation.' },
-    { name: 'Deep Learning & PyTorch', category: 'AI & Data Science', desc: 'Neural networks, computer vision, NLP transformers, and training models with PyTorch.' },
-
-    // Design & UI/UX
-    { name: 'Figma UI/UX Design', category: 'Design & UI/UX', desc: 'Wireframing, UI prototyping, design systems, autolayout, and interactive user flows.' },
-    { name: 'Product Research & Usability', category: 'Design & UI/UX', desc: 'User interviews, usability testing, heuristics, and creating user journey maps.' },
-
-    // Cloud & DevOps
-    { name: 'Docker & Containerization', category: 'Cloud & DevOps', desc: 'Building Docker images, multi-stage builds, docker-compose, and container networking.' },
-    { name: 'AWS Cloud Basics', category: 'Cloud & DevOps', desc: 'Core AWS services including EC2, S3, RDS, IAM roles, and basic cloud architecture.' },
-
-    // Academics & Mathematics
-    { name: 'Calculus & Linear Algebra', category: 'Academics & Mathematics', desc: 'Multivariable calculus, matrix decompositions, eigenvalues, and vector spaces for engineering.' },
-    { name: 'Discrete Mathematics', category: 'Academics & Mathematics', desc: 'Graph theory, combinatorics, proof methods, and propositional logic for computer science.' },
-  ];
-
   const skills = {};
-  for (const s of skillsData) {
-    const text = `${s.name} ${s.category} ${s.desc}`;
-    const emb = generateLocalEmbedding(text);
-    const created = await prisma.skill.create({
+
+  for (const cat of CATEGORIES_DATA) {
+    const created = await prisma.skillCategory.create({
       data: {
-        name: s.name,
-        categoryId: categories[s.category].id,
-        description: s.desc,
-        embedding: JSON.stringify(emb),
+        name: cat.name,
+        icon: cat.icon,
+        description: cat.description,
       },
     });
-    skills[s.name] = created;
+    categories[cat.name] = created;
+
+    for (const s of cat.skills) {
+      const text = `${s.name} ${cat.name} ${s.desc}`;
+      const emb = generateLocalEmbedding(text);
+      const createdSkill = await prisma.skill.create({
+        data: {
+          name: s.name,
+          categoryId: created.id,
+          description: s.desc,
+          embedding: JSON.stringify(emb),
+        },
+      });
+      skills[s.name] = createdSkill;
+    }
   }
-  console.log(`[Seed] Created ${Object.keys(skills).length} skills with embeddings.`);
+
+  // Alias existing test skill names if needed for student seed compatibility
+  if (skills['React'] && !skills['React.js']) skills['React.js'] = skills['React'];
+  if (skills['Python'] && !skills['Python for Data Science']) skills['Python for Data Science'] = skills['Python'];
+  if (skills['Figma'] && !skills['Figma UI/UX Design']) skills['Figma UI/UX Design'] = skills['Figma'];
+  if (skills['Node.js'] && !skills['Node.js & Express']) skills['Node.js & Express'] = skills['Node.js'];
+  if (skills['Android Development'] && !skills['Android (Kotlin)']) skills['Android (Kotlin)'] = skills['Android Development'];
+  if (skills['AWS'] && !skills['AWS Cloud Basics']) skills['AWS Cloud Basics'] = skills['AWS'];
+  if (skills['Docker'] && !skills['Docker & Containerization']) skills['Docker & Containerization'] = skills['Docker'];
+  if (skills['Machine Learning'] && !skills['Machine Learning Fundamentals']) skills['Machine Learning Fundamentals'] = skills['Machine Learning'];
+  if (skills['Deep Learning'] && !skills['Deep Learning & PyTorch']) skills['Deep Learning & PyTorch'] = skills['Deep Learning'];
+  if (skills['UI/UX Design'] && !skills['Product Research & Usability']) skills['Product Research & Usability'] = skills['UI/UX Design'];
+  if (skills['Mathematics'] && !skills['Calculus & Linear Algebra']) skills['Calculus & Linear Algebra'] = skills['Mathematics'];
+  if (skills['Mathematics'] && !skills['Discrete Mathematics']) skills['Discrete Mathematics'] = skills['Mathematics'];
+
+  console.log(`[Seed] Created ${Object.keys(categories).length} categories and ${Object.keys(skills).length} skills with embeddings.`);
 
   // 4. Create Project Team / Administrator Accounts
   const adminUsers = [

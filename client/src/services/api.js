@@ -6,8 +6,10 @@ const API_BASE_URL = '/api';
 
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem('skillswap_token');
+  const isFormData = options.body instanceof FormData;
+
   const headers = {
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
@@ -17,7 +19,7 @@ export async function apiRequest(endpoint, options = {}) {
     headers,
   };
 
-  if (config.body && typeof config.body === 'object' && !(config.body instanceof FormData)) {
+  if (config.body && typeof config.body === 'object' && !isFormData) {
     config.body = JSON.stringify(config.body);
   }
 
@@ -37,6 +39,7 @@ export async function apiRequest(endpoint, options = {}) {
 export const api = {
   get: (endpoint, options) => apiRequest(endpoint, { ...options, method: 'GET' }),
   post: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'POST', body }),
+  postFormData: (endpoint, formData, options) => apiRequest(endpoint, { ...options, method: 'POST', body: formData }),
   put: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'PUT', body }),
   patch: (endpoint, body, options) => apiRequest(endpoint, { ...options, method: 'PATCH', body }),
   delete: (endpoint, options) => apiRequest(endpoint, { ...options, method: 'DELETE' }),

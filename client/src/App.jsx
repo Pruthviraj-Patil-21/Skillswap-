@@ -25,6 +25,7 @@ import { MyExchanges } from './pages/student/MyExchanges.jsx';
 import { EditProfile } from './pages/student/EditProfile.jsx';
 import { BlockedUsers } from './pages/student/BlockedUsers.jsx';
 import { SendRequest } from './pages/student/SendRequest.jsx';
+import { CommunityFeed } from './pages/student/CommunityFeed.jsx';
 
 import { AdminOverview } from './pages/admin/AdminOverview.jsx';
 import { StudentManagement } from './pages/admin/StudentManagement.jsx';
@@ -90,6 +91,14 @@ export default function App() {
                 </PublicLayout>
               }
             />
+            <Route
+              path="/community"
+              element={
+                <PublicLayout>
+                  <CommunityFeed />
+                </PublicLayout>
+              }
+            />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -105,6 +114,7 @@ export default function App() {
               }
             >
               <Route index element={<Dashboard />} />
+              <Route path="community" element={<CommunityFeed />} />
               <Route path="discover" element={<DiscoverSkills />} />
               <Route path="profile/:studentId" element={<StudentProfile />} />
               <Route path="profile" element={<EditProfile />} />

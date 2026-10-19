@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Inbox, Check, X, MessageSquare, Repeat, AlertCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Inbox, Check, X, MessageSquare, Repeat, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api.js';
-import { Card } from '../../components/common/Card.jsx';
 import { Badge } from '../../components/common/Badge.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { Modal } from '../../components/common/Modal.jsx';
 import { Textarea } from '../../components/common/Input.jsx';
+import { SkillIcon } from '../../components/common/SkillIcon.jsx';
 
 export function IncomingRequests() {
   const [requests, setRequests] = useState([]);
@@ -97,16 +98,16 @@ export function IncomingRequests() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-16">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Incoming Exchange Requests</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Incoming Exchange Requests</h1>
         <p className="text-sm text-slate-500 mt-1">
           Review requests from students wanting to learn skills you teach
         </p>
       </div>
 
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-700 flex items-center gap-2">
+        <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -123,10 +124,15 @@ export function IncomingRequests() {
       ) : (
         <div className="space-y-4">
           {requests.map((req) => (
-            <Card key={req.id} className="p-5 space-y-4">
+            <motion.div
+              key={req.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 sm:p-6 space-y-4 hover:border-slate-300 transition-all"
+            >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-base flex items-center justify-center shadow-md shadow-brand-500/20 shrink-0">
                     {req.sender.fullName.charAt(0)}
                   </div>
                   <div>
@@ -151,28 +157,34 @@ export function IncomingRequests() {
               </div>
 
               {/* Skills Involved */}
-              <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 text-xs space-y-2">
+              <div className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 text-xs space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Wants to learn from you:</span>
-                  <span className="font-bold text-brand-700 text-sm">{req.skillWanted.name}</span>
+                  <span className="text-slate-500 font-medium">Wants to learn from you:</span>
+                  <div className="inline-flex items-center gap-2">
+                    <SkillIcon skillName={req.skillWanted.name} size="xs" showContainer={false} />
+                    <span className="font-bold text-brand-700 text-sm">{req.skillWanted.name}</span>
+                  </div>
                 </div>
                 {req.skillOffered && (
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-200/60">
-                    <span className="text-slate-500">Offers to teach in return:</span>
-                    <span className="font-bold text-violet-700 text-sm">{req.skillOffered.name}</span>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-200/60">
+                    <span className="text-slate-500 font-medium">Offers to teach in return:</span>
+                    <div className="inline-flex items-center gap-2">
+                      <SkillIcon skillName={req.skillOffered.name} size="xs" showContainer={false} />
+                      <span className="font-bold text-violet-700 text-sm">{req.skillOffered.name}</span>
+                    </div>
                   </div>
                 )}
               </div>
 
               {/* Message */}
               {req.message && (
-                <div className="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-100 italic">
+                <div className="text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-slate-100 italic leading-relaxed">
                   "{req.message}"
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
                 {req.status === 'PENDING' && (
                   <>
                     <Button
@@ -180,6 +192,7 @@ export function IncomingRequests() {
                       size="sm"
                       onClick={() => handleOpenDecline(req.id)}
                       disabled={actionLoading}
+                      className="!rounded-xl"
                     >
                       Decline
                     </Button>
@@ -188,7 +201,7 @@ export function IncomingRequests() {
                       size="sm"
                       onClick={() => handleAccept(req.id)}
                       loading={actionLoading}
-                      className="gap-1.5"
+                      className="gap-1.5 !rounded-xl shadow-sm"
                     >
                       <Check className="w-3.5 h-3.5" />
                       Accept & Unlock Chat
@@ -198,14 +211,14 @@ export function IncomingRequests() {
 
                 {req.status === 'ACCEPTED' && req.conversation && (
                   <Link to={`/student/messages?conv=${req.conversation.id}`}>
-                    <Button variant="primary" size="sm" className="gap-1.5">
+                    <Button variant="primary" size="sm" className="gap-1.5 !rounded-xl shadow-sm">
                       <MessageSquare className="w-3.5 h-3.5" />
                       Open Private Chat
                     </Button>
                   </Link>
                 )}
               </div>
-            </Card>
+            </motion.div>
           ))}
         </div>
       )}
@@ -230,16 +243,17 @@ export function IncomingRequests() {
             placeholder="e.g. Unavailable during upcoming midterms, let's connect next month!"
           />
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-2 flex justify-end gap-2.5">
             <Button
               variant="secondary"
               size="sm"
               onClick={() => setDeclineModalOpen(false)}
               disabled={actionLoading}
+              className="!rounded-xl"
             >
               Cancel
             </Button>
-            <Button variant="danger" size="sm" type="submit" loading={actionLoading}>
+            <Button variant="danger" size="sm" type="submit" loading={actionLoading} className="!rounded-xl">
               Confirm Decline
             </Button>
           </div>

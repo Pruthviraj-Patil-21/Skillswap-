@@ -306,6 +306,126 @@ export function setupSocket(io) {
       }
     });
 
+    /**
+     * WebRTC Audio & Video Calling Signaling
+     * Real-time peer connection signaling with strict participant authorization
+     */
+    socket.on('call:initiate', async ({ conversationId, toUserId, isVideo, offer }, callback) => {
+      try {
+        if (!conversationId || !toUserId) {
+          if (callback) callback({ success: false, error: 'Conversation and recipient ID required' });
+          return;
+        }
+
+        const conv = await prisma.conversation.findUnique({
+          where: { id: conversationId },
+          include: {
+            exchangeRequest: true,
+            participant1: { select: { id: true, isSuspended: true, profile: { select: { avatarUrl: true } } } },
+            participant2: { select: { id: true, isSuspended: true, profile: { select: { avatarUrl: true } } } },
+          },
+        });
+
+        if (!conv) {
+          if (callback) callback({ success: false, error: 'Conversation not found' });
+          return;
+        }
+
+        // Verify participant strictly
+        const isParticipant = (conv.participant1Id === userId && conv.participant2Id === toUserId) ||
+                              (conv.participant2Id === userId && conv.participant1Id === toUserId);
+        if (!isParticipant) {
+          if (callback) callback({ success: false, error: 'Unauthorized: Not participants in this conversation' });
+          return;
+        }
+
+        // Verify exchange status is accepted or completed
+        const reqStatus = conv.exchangeRequest?.status;
+        if (!['ACCEPTED', 'COMPLETED'].includes(reqStatus)) {
+          if (callback) callback({ success: false, error: 'Calling is only available for accepted or completed exchanges.' });
+          return;
+        }
+
+        // Verify account suspension
+        if (conv.participant1.isSuspended || conv.participant2.isSuspended) {
+          if (callback) callback({ success: false, error: 'Call unavailable: a participant account is suspended.' });
+          return;
+        }
+
+        // Check if communication is blocked
+        const isBlocked = await prisma.blockedUser.findFirst({
+          where: {
+            OR: [
+              { blockerId: userId, blockedId: toUserId },
+              { blockerId: toUserId, blockedId: userId },
+            ],
+          },
+        });
+
+        if (isBlocked) {
+          if (callback) callback({ success: false, error: 'Communication is blocked between participants.' });
+          return;
+        }
+
+        const callerProfile = conv.participant1Id === userId ? conv.participant1.profile : conv.participant2.profile;
+        const callId = `call_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+        // Notify recipient in their personal user room
+        io.to(`user:${toUserId}`).emit('call:incoming', {
+          callId,
+          conversationId,
+          callerId: userId,
+          callerName: socket.user.fullName,
+          callerAvatar: callerProfile?.avatarUrl || null,
+          isVideo: Boolean(isVideo),
+          offer: offer || null,
+        });
+
+        if (callback) callback({ success: true, callId });
+      } catch (err) {
+        if (callback) callback({ success: false, error: err.message });
+      }
+    });
+
+    socket.on('call:answer', ({ conversationId, toUserId, answer }) => {
+      if (toUserId) {
+        io.to(`user:${toUserId}`).emit('call:answered', {
+          conversationId,
+          fromUserId: userId,
+          answer,
+        });
+      }
+    });
+
+    socket.on('call:ice_candidate', ({ conversationId, toUserId, candidate }) => {
+      if (toUserId && candidate) {
+        io.to(`user:${toUserId}`).emit('call:ice_candidate', {
+          conversationId,
+          fromUserId: userId,
+          candidate,
+        });
+      }
+    });
+
+    socket.on('call:decline', ({ conversationId, toUserId, reason }) => {
+      if (toUserId) {
+        io.to(`user:${toUserId}`).emit('call:declined', {
+          conversationId,
+          fromUserId: userId,
+          reason: reason || 'Call declined',
+        });
+      }
+    });
+
+    socket.on('call:end', ({ conversationId, toUserId }) => {
+      if (toUserId) {
+        io.to(`user:${toUserId}`).emit('call:ended', {
+          conversationId,
+          fromUserId: userId,
+        });
+      }
+    });
+
     socket.on('disconnect', () => {
       // Automatic cleanup by Socket.IO
     });

@@ -9,8 +9,8 @@ import {
   ChevronRight,
   Lock,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { api } from '../../services/api.js';
-import { Card } from '../../components/common/Card.jsx';
 import { Badge } from '../../components/common/Badge.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
@@ -65,12 +65,12 @@ export function AuditLog() {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-16">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
               Security & Governance Audit Log
             </h1>
             <Badge variant="emerald" size="xs">
@@ -86,7 +86,7 @@ export function AuditLog() {
           <select
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-medium"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 font-medium"
           >
             <option value="">All Action Types</option>
             <option value="USER_SUSPENDED">USER_SUSPENDED</option>
@@ -107,7 +107,7 @@ export function AuditLog() {
           <select
             value={targetFilter}
             onChange={(e) => setTargetFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-700 font-medium"
+            className="px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-700 font-medium"
           >
             <option value="">All Target Types</option>
             <option value="User">User</option>
@@ -121,41 +121,41 @@ export function AuditLog() {
       </div>
 
       {/* Audit Log Table */}
-      <Card className="overflow-hidden p-0 border-slate-200 shadow-soft">
+      <div className="rounded-3xl bg-white border border-slate-200/80 shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
+            <thead className="bg-slate-50 border-b border-slate-200/80 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
               <tr>
-                <th className="px-4 py-3">Timestamp</th>
-                <th className="px-4 py-3">Administrative Action</th>
-                <th className="px-4 py-3">Actor (Administrator)</th>
-                <th className="px-4 py-3">Target Entity</th>
-                <th className="px-4 py-3">Context / Summary</th>
-                <th className="px-4 py-3">IP Address</th>
-                <th className="px-4 py-3 text-right">Details</th>
+                <th className="px-5 py-3.5">Timestamp</th>
+                <th className="px-5 py-3.5">Administrative Action</th>
+                <th className="px-5 py-3.5">Actor (Administrator)</th>
+                <th className="px-5 py-3.5">Target Entity</th>
+                <th className="px-5 py-3.5">Context / Summary</th>
+                <th className="px-5 py-3.5">IP Address</th>
+                <th className="px-5 py-3.5 text-right">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono text-[11px]">
               {logs.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-400 font-sans text-xs">
+                  <td colSpan={7} className="px-5 py-10 text-center text-slate-400 font-sans text-xs">
                     No audit records match the current filter.
                   </td>
                 </tr>
               ) : (
                 logs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                  <tr key={log.id} className="hover:bg-slate-50/60 transition-colors">
+                    <td className="px-5 py-3.5 text-slate-500 whitespace-nowrap">
                       {new Date(log.createdAt).toLocaleString()}
                     </td>
 
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-5 py-3.5 whitespace-nowrap">
                       <Badge variant={getActionBadgeVariant(log.action)} size="xs">
                         {log.action}
                       </Badge>
                     </td>
 
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-5 py-3.5 whitespace-nowrap">
                       {log.actor ? (
                         <div>
                           <span className="font-sans font-semibold text-slate-800">
@@ -168,7 +168,7 @@ export function AuditLog() {
                       )}
                     </td>
 
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-700 font-sans">
+                    <td className="px-5 py-3.5 whitespace-nowrap text-slate-700 font-sans">
                       <span className="font-medium">{log.targetType}</span>{' '}
                       {log.targetId && (
                         <span className="text-slate-400 font-mono text-[10px]">
@@ -177,20 +177,20 @@ export function AuditLog() {
                       )}
                     </td>
 
-                    <td className="px-4 py-3 text-slate-600 max-w-xs truncate font-sans">
+                    <td className="px-5 py-3.5 text-slate-600 max-w-xs truncate font-sans">
                       {log.details || '—'}
                     </td>
 
-                    <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
+                    <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap">
                       {log.ipAddress || '127.0.0.1'}
                     </td>
 
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-5 py-3.5 text-right">
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => setSelectedLog(log)}
-                        className="text-slate-600 hover:text-slate-900"
+                        className="text-slate-600 hover:text-slate-900 !rounded-xl"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </Button>
@@ -203,19 +203,19 @@ export function AuditLog() {
         </div>
 
         {/* Pagination */}
-        <div className="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-sans">
+        <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-sans">
           <span>
             Showing {logs.length} of {pagination.total} records (Page {pagination.page} of{' '}
             {pagination.pages || 1})
           </span>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Button
               variant="secondary"
               size="sm"
               disabled={pagination.page <= 1}
               onClick={() => fetchLogs(pagination.page - 1)}
-              className="p-1.5"
+              className="p-1.5 !rounded-xl"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </Button>
@@ -224,13 +224,13 @@ export function AuditLog() {
               size="sm"
               disabled={pagination.page >= pagination.pages}
               onClick={() => fetchLogs(pagination.page + 1)}
-              className="p-1.5"
+              className="p-1.5 !rounded-xl"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* MODAL: Detailed Audit Event View */}
       <Modal
@@ -240,7 +240,7 @@ export function AuditLog() {
       >
         {selectedLog && (
           <div className="space-y-4 text-xs font-sans">
-            <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg">
+            <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-100">
               <div>
                 <span className="text-[10px] uppercase font-bold text-slate-400">Action</span>
                 <p className="font-mono font-bold text-slate-900 mt-0.5">{selectedLog.action}</p>
@@ -270,10 +270,10 @@ export function AuditLog() {
             </div>
 
             <div>
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">
                 JSON Event Payload / Context
               </span>
-              <pre className="p-3 bg-slate-900 text-emerald-400 rounded-lg font-mono text-[11px] overflow-x-auto max-h-60">
+              <pre className="p-3.5 bg-slate-900 text-emerald-400 rounded-2xl font-mono text-[11px] overflow-x-auto max-h-60 border border-slate-800">
                 {(() => {
                   try {
                     const parsed = JSON.parse(selectedLog.details);
@@ -286,7 +286,7 @@ export function AuditLog() {
             </div>
 
             <div className="pt-2 flex justify-end">
-              <Button variant="secondary" size="sm" onClick={() => setSelectedLog(null)}>
+              <Button variant="secondary" size="sm" onClick={() => setSelectedLog(null)} className="!rounded-xl">
                 Close
               </Button>
             </div>

@@ -4,6 +4,11 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 import authRoutes from './routes/auth.routes.js';
 import profileRoutes from './routes/profile.routes.js';
@@ -14,6 +19,7 @@ import sessionsRoutes from './routes/sessions.routes.js';
 import feedbackRoutes from './routes/feedback.routes.js';
 import notificationsRoutes from './routes/notifications.routes.js';
 import adminRoutes from './routes/admin.routes.js';
+import postsRoutes from './routes/posts.routes.js';
 
 import { errorHandler } from './middlewares/errorHandler.middleware.js';
 import { prisma } from './config/prisma.js';
@@ -66,6 +72,9 @@ app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
+// Static file uploads (avatars, profile assets)
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
 // Request logging (without leaking credentials)
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
@@ -101,6 +110,7 @@ app.use('/api/sessions', sessionsRoutes);
 app.use('/api/feedback', feedbackRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/posts', postsRoutes);
 
 // Catch 404 for unhandled API routes
 app.use('/api/*', (req, res) => {

@@ -1,7 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-  <path d="M5 3v4"/>
-  <path d="M19 17v4"/>
-  <path d="M3 5h4"/>
-  <path d="M17 19h4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="ss-grad-primary" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#8B5CF6" />
+    </linearGradient>
+    <linearGradient id="ss-grad-accent" x1="10" y1="38" x2="38" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06B6D4" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <filter id="ss-shadow" x="0" y="2" width="48" height="46" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#4F46E5" flood-opacity="0.32" />
+    </filter>
+  </defs>
+
+  <!-- Core Dynamic Skill Exchange Mark (Interlocking Reciprocal Wings forming an 'S' Monogram) -->
+  <g filter="url(#ss-shadow)">
+    <!-- Upper Flow Node: Represents Teacher/Giver giving knowledge -->
+    <path
+      d="M13 14.5C13 10.3579 16.3579 7 20.5 7H31C36.5228 7 41 11.4772 41 17C41 21.611 37.8863 25.5 33.5 26.6V26.6C30.5 27.3 28 29.5 28 32.5V33"
+      stroke="url(#ss-grad-primary)"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Lower Flow Node: Represents Learner/Reciprocal Exchange returning skills -->
+    <path
+      d="M35 33.5C35 37.6421 31.6421 41 27.5 41H17C11.4772 41 7 36.5228 7 31C7 26.389 10.1137 22.5 14.5 21.4V21.4C17.5 20.7 20 18.5 20 15.5V15"
+      stroke="url(#ss-grad-accent)"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <!-- Center Intersecting Exchange Node / Spark of Knowledge Connection -->
+    <circle cx="24" cy="24" r="3.25" fill="#4F46E5" />
+    <circle cx="24" cy="24" r="1.75" fill="#FFFFFF" />
+
+    <!-- Terminal Connection Nodes -->
+    <circle cx="13" cy="14.5" r="2.5" fill="#8B5CF6" />
+    <circle cx="35" cy="33.5" r="2.5" fill="#06B6D4" />
+  </g>
 </svg>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { UserCheck, Check, X, ShieldAlert, AlertCircle, FileText } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { UserCheck, Check, X, ShieldAlert, AlertCircle, FileText, IdCard, GraduationCap } from 'lucide-react';
 import { api } from '../../services/api.js';
-import { Card } from '../../components/common/Card.jsx';
 import { Badge } from '../../components/common/Badge.jsx';
 import { Button } from '../../components/common/Button.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
@@ -80,9 +80,9 @@ export function VerificationQueue() {
   if (loading) return <LoadingSpinner fullPage message="Loading student verification queue..." />;
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-16">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Student Verification Queue</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Student Verification Queue</h1>
         <p className="text-sm text-slate-500 mt-1">
           Review institutional identity claims to maintain trusted campus-only skill sharing
         </p>
@@ -97,10 +97,15 @@ export function VerificationQueue() {
       ) : (
         <div className="space-y-4">
           {pendingStudents.map((st) => (
-            <Card key={st.id} className="p-5 space-y-4">
+            <motion.div
+              key={st.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="rounded-3xl bg-white border border-slate-200/80 shadow-soft p-5 sm:p-6 space-y-4 hover:border-slate-300 transition-all"
+            >
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-700 font-bold flex items-center justify-center shrink-0 border border-amber-200/60">
                     {st.fullName.charAt(0)}
                   </div>
                   <div>
@@ -109,41 +114,41 @@ export function VerificationQueue() {
                   </div>
                 </div>
 
-                <Badge variant="amber">Awaiting Review</Badge>
+                <Badge variant="amber" size="sm">Awaiting Review</Badge>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-slate-50 rounded-lg text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50/70 border border-slate-200/70 rounded-2xl text-xs">
                 <div>
-                  <span className="text-slate-400 block font-medium">Department</span>
+                  <span className="text-slate-400 block font-medium text-[11px]">Department</span>
                   <p className="font-semibold text-slate-800 mt-0.5">{st.profile?.department || 'N/A'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-medium">Year of Study</span>
+                  <span className="text-slate-400 block font-medium text-[11px]">Year of Study</span>
                   <p className="font-semibold text-slate-800 mt-0.5">{st.profile?.year || 'N/A'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-medium">College Student ID</span>
+                  <span className="text-slate-400 block font-medium text-[11px]">College Student ID</span>
                   <p className="font-semibold text-slate-800 mt-0.5 font-mono">{st.collegeId || 'Not provided'}</p>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-medium">Registered Date</span>
+                  <span className="text-slate-400 block font-medium text-[11px]">Registered Date</span>
                   <p className="font-semibold text-slate-800 mt-0.5">{new Date(st.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
 
               {st.verificationNotes && (
-                <p className="text-xs text-slate-600 bg-white p-2.5 rounded border border-slate-100">
-                  <span className="font-semibold">Notes:</span> {st.verificationNotes}
+                <p className="text-xs text-slate-600 bg-white p-3 rounded-xl border border-slate-100">
+                  <span className="font-semibold text-slate-800">Notes:</span> {st.verificationNotes}
                 </p>
               )}
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-2 flex justify-end gap-2.5 border-t border-slate-100">
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={() => handleOpenReject(st.id)}
                   disabled={actionLoading}
-                  className="text-rose-600"
+                  className="text-rose-600 !rounded-xl"
                 >
                   <X className="w-3.5 h-3.5 mr-1" />
                   Reject
@@ -153,13 +158,13 @@ export function VerificationQueue() {
                   size="sm"
                   onClick={() => handleApprove(st.id)}
                   disabled={actionLoading}
-                  className="bg-emerald-600 hover:bg-emerald-700 gap-1"
+                  className="bg-emerald-600 hover:bg-emerald-700 gap-1 !rounded-xl shadow-sm text-white"
                 >
                   <Check className="w-3.5 h-3.5" />
                   Approve Verification
                 </Button>
               </div>
-            </Card>
+            </motion.div>
           ))}
         </div>
       )}
@@ -171,7 +176,7 @@ export function VerificationQueue() {
         title="Reject Student Verification"
       >
         <form onSubmit={handleConfirmReject} className="space-y-4">
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Specify why this student account could not be verified (e.g. invalid student ID, unregistered roll number).
           </p>
 
@@ -184,16 +189,17 @@ export function VerificationQueue() {
             placeholder="e.g. Student ID CS24B999 was not found in current semester registrar records."
           />
 
-          <div className="pt-2 flex justify-end gap-2">
+          <div className="pt-2 flex justify-end gap-2.5">
             <Button
               variant="secondary"
               size="sm"
               onClick={() => setRejectModalOpen(false)}
               disabled={actionLoading}
+              className="!rounded-xl"
             >
               Cancel
             </Button>
-            <Button variant="danger" size="sm" type="submit" loading={actionLoading}>
+            <Button variant="danger" size="sm" type="submit" loading={actionLoading} className="!rounded-xl shadow-sm">
               Confirm Rejection
             </Button>
           </div>

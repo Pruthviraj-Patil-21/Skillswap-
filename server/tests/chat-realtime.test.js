@@ -62,7 +62,7 @@ describe('Real-Time Private Messaging & Socket.IO Tests', () => {
     ananyaId = ananyaRes.body.data.user.id;
 
     // 3. Find pre-seeded accepted conversation between Aarav and Priya
-    const conv = await prisma.conversation.findFirst({
+    let conv = await prisma.conversation.findFirst({
       where: {
         OR: [
           { participant1Id: aaravId, participant2Id: priyaId },
@@ -71,6 +71,27 @@ describe('Real-Time Private Messaging & Socket.IO Tests', () => {
         exchangeRequest: { status: 'ACCEPTED' },
       },
     });
+
+    if (!conv) {
+      const existingConv = await prisma.conversation.findFirst({
+        where: {
+          OR: [
+            { participant1Id: aaravId, participant2Id: priyaId },
+            { participant1Id: priyaId, participant2Id: aaravId },
+          ],
+        },
+        include: { exchangeRequest: true },
+      });
+
+      if (existingConv && existingConv.exchangeRequestId) {
+        await prisma.exchangeRequest.update({
+          where: { id: existingConv.exchangeRequestId },
+          data: { status: 'ACCEPTED' },
+        });
+        conv = existingConv;
+      }
+    }
+
     expect(conv).toBeDefined();
     acceptedConvId = conv.id;
     activeExchangeRequestId = conv.exchangeRequestId;

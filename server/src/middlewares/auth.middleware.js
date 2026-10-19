@@ -59,3 +59,35 @@ export const requireVerified = (req, res, next) => {
 
   next();
 };
+
+export const optionalAuthenticate = async (req, res, next) => {
+  try {
+    let token = null;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
+    }
+
+    if (!token) {
+      return next();
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'skillswap_default_secret');
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      include: {
+        profile: true,
+      },
+    });
+
+    if (user && !user.isSuspended) {
+      req.user = user;
+    }
+  } catch (error) {
+    // Ignore invalid token on optional auth
+  }
+  next();
+};
+

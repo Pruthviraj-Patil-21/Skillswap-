@@ -35,6 +35,10 @@ describe('AI-Powered Peer Recommendation Engine Tests', () => {
     priyaId = priya.id;
 
     // 3. Fetch Sneha Gupta (Unverified / PENDING student)
+    await prisma.user.update({
+      where: { email: 'sneha.gupta@apex.edu' },
+      data: { isVerified: false, verificationStatus: 'PENDING' },
+    });
     const sneha = await prisma.user.findUnique({
       where: { email: 'sneha.gupta@apex.edu' },
     });

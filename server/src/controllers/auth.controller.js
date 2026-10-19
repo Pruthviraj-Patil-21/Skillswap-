@@ -16,6 +16,7 @@ export const registerSchema = {
     department: z.string().min(2, 'Department is required'),
     year: z.string().min(1, 'Year of study is required'),
     collegeId: z.string().optional(),
+    avatarUrl: z.string().optional(),
   }),
 };
 
@@ -37,7 +38,7 @@ export const getCollegeConfig = async (req, res, next) => {
 
 export const register = async (req, res, next) => {
   try {
-    const { fullName, email, password, department, year, collegeId } = req.body;
+    const { fullName, email, password, department, year, collegeId, avatarUrl } = req.body;
     const normalizedEmail = email.toLowerCase().trim();
 
     // Verify college membership using configurable institution criteria
@@ -70,6 +71,7 @@ export const register = async (req, res, next) => {
             department: department.trim(),
             year: year.trim(),
             bio: `Hello! I am a student in ${department} (${year}). Excited to swap skills on campus!`,
+            avatarUrl: avatarUrl?.trim() || null,
             karmaScore: 5.0,
             totalExchanges: 0,
           },

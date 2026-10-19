@@ -4,8 +4,8 @@ export function Card({ children, className = '', hover = false, onClick, ...prop
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl border border-slate-200/80 shadow-soft p-5 transition-all ${
-        hover ? 'card-hover cursor-pointer' : ''
+      className={`bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 transition-all duration-200 ${
+        hover ? 'hover:shadow-card hover:border-slate-300 hover:-translate-y-0.5 cursor-pointer' : ''
       } ${className}`}
       {...props}
     >
