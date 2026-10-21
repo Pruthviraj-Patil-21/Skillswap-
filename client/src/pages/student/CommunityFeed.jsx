@@ -14,6 +14,11 @@ import {
   ChevronDown,
   X,
   Share2,
+  Image as ImageIcon,
+  Video,
+  PenSquare,
+  Award,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { communityService } from '../../services/community.service.js';
@@ -43,6 +48,7 @@ export function CommunityFeed() {
 
   // Modal
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [modalInitialMedia, setModalInitialMedia] = useState(null); // 'photo' | 'video' | null
 
   const fetchPosts = useCallback(
     async (page = 1, append = false) => {
@@ -103,11 +109,9 @@ export function CommunityFeed() {
     setActiveSkillId(skillId);
   };
 
-  const clearAllFilters = () => {
-    setSelectedCategory('ALL');
-    setSearchQuery('');
-    setActiveSkillId('');
-    setSortBy('latest');
+  const openCreateModalWith = (mediaType = null) => {
+    setModalInitialMedia(mediaType);
+    setIsCreateModalOpen(true);
   };
 
   const allCategories = [
@@ -116,30 +120,30 @@ export function CommunityFeed() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in text-slate-900 dark:text-slate-100">
       {/* Top Banner / Hero Header */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-brand-950 p-6 sm:p-10 text-white shadow-xl border border-slate-800">
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-80 h-80 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-20 w-80 h-80 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-700 via-indigo-800 to-slate-950 p-6 sm:p-10 text-white shadow-2xl border border-brand-500/30">
+        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-brand-400/20 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/3 -mb-20 w-80 h-80 rounded-full bg-indigo-400/20 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-semibold text-brand-300">
-              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Campus Achievement Wall</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-brand-200">
+              <Trophy className="w-3.5 h-3.5 text-amber-300" />
+              <span>Campus Achievement & Project Feed</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight font-display">
               Celebrate Wins & Student Milestones
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
-              Explore hackathon victories, certifications, research breakthroughs, and open-source projects built by your peers across campus.
+            <p className="text-sm sm:text-base text-slate-200 font-normal leading-relaxed">
+              Explore hackathon victories, certifications, research breakthroughs, and open-source projects built by your peers across Apex Institute.
             </p>
           </div>
 
           <div className="shrink-0 flex items-center gap-3">
             <Button
-              onClick={() => setIsCreateModalOpen(true)}
-              className="gap-2 bg-gradient-to-r from-brand-500 to-indigo-500 hover:from-brand-400 hover:to-indigo-400 text-white rounded-2xl shadow-lg shadow-brand-500/30 px-6 py-3 font-semibold text-sm transform hover:-translate-y-0.5 transition-all"
+              onClick={() => openCreateModalWith(null)}
+              className="gap-2 bg-gradient-to-r from-brand-500 via-indigo-600 to-violet-600 hover:from-brand-400 hover:to-indigo-500 text-white rounded-2xl shadow-lg shadow-brand-500/30 px-6 py-3 font-semibold text-sm transform hover:-translate-y-0.5 transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Share Achievement</span>
@@ -148,24 +152,62 @@ export function CommunityFeed() {
         </div>
       </div>
 
+      {/* Quick-Post Composer Bar */}
+      <div className="bg-white dark:bg-[#0c1222]/90 rounded-3xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm dark:shadow-glass backdrop-blur-xl flex flex-col sm:flex-row items-center gap-4">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold flex items-center justify-center shrink-0 shadow-md">
+          {user?.fullName?.charAt(0) || 'U'}
+        </div>
+
+        <button
+          onClick={() => openCreateModalWith(null)}
+          className="flex-1 w-full text-left px-4 py-3 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 text-xs sm:text-sm font-medium transition-all"
+        >
+          Share a project demo, hackathon win, photo, or certification...
+        </button>
+
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            onClick={() => openCreateModalWith('photo')}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/90 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold transition-colors"
+          >
+            <ImageIcon className="w-3.5 h-3.5 text-brand-500 dark:text-brand-400" />
+            <span>Photo</span>
+          </button>
+          <button
+            onClick={() => openCreateModalWith('video')}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-900/90 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-semibold transition-colors"
+          >
+            <Video className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
+            <span>Video</span>
+          </button>
+          <button
+            onClick={() => openCreateModalWith(null)}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold transition-colors shadow-md shadow-brand-500/20"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Post</span>
+          </button>
+        </div>
+      </div>
+
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="bg-white dark:bg-[#0c1222]/90 rounded-3xl border border-slate-200 dark:border-slate-800/80 p-4 sm:p-5 shadow-sm dark:shadow-glass backdrop-blur-xl space-y-4">
         {/* Top Controls: Search + Sort Toggle + Refresh */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search achievements, technologies, or keywords..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-900 placeholder-slate-400 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080d1a] focus:bg-white dark:focus:bg-[#0c1222] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -175,14 +217,14 @@ export function CommunityFeed() {
           {/* Sort & Refresh controls */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Sort Toggle */}
-            <div className="flex bg-slate-100 p-1 rounded-2xl text-xs font-semibold">
+            <div className="flex bg-slate-100 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 p-1 rounded-2xl text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setSortBy('latest')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
                   sortBy === 'latest'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -193,11 +235,11 @@ export function CommunityFeed() {
                 onClick={() => setSortBy('popular')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
                   sortBy === 'popular'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-brand-600 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <Flame className="w-3.5 h-3.5 text-amber-500" />
+                <Flame className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                 <span>Popular</span>
               </button>
             </div>
@@ -206,10 +248,10 @@ export function CommunityFeed() {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="p-2.5 rounded-2xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors border border-slate-200"
+              className="p-2.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#080d1a]"
               title="Refresh feed"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-brand-600' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-brand-500' : ''}`} />
             </button>
           </div>
         </div>
@@ -225,8 +267,8 @@ export function CommunityFeed() {
                 onClick={() => setSelectedCategory(cat.value)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all border shrink-0 ${
                   isSelected
-                    ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+                    ? 'bg-brand-600 text-white border-brand-500 shadow-sm font-bold'
+                    : 'bg-slate-100 dark:bg-[#080d1a] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -238,11 +280,11 @@ export function CommunityFeed() {
 
         {/* Active Skill Filter indicator */}
         {activeSkillId && (
-          <div className="flex items-center gap-2 pt-2 text-xs text-slate-600">
+          <div className="flex items-center gap-2 pt-2 text-xs text-slate-500 dark:text-slate-400">
             <span>Filtered by tagged skill</span>
             <button
               onClick={() => setActiveSkillId('')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 font-semibold hover:bg-brand-100 transition-colors"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-brand-500/15 text-brand-600 dark:text-brand-300 border border-brand-500/30 font-semibold hover:bg-brand-500/25 transition-colors"
             >
               <span>Clear skill filter</span>
               <X className="w-3.5 h-3.5" />
@@ -257,61 +299,82 @@ export function CommunityFeed() {
           <LoadingSpinner size="lg" message="Loading campus achievements..." />
         </div>
       ) : error ? (
-        <div className="p-8 rounded-3xl bg-rose-50 border border-rose-200 text-center space-y-3">
-          <p className="text-sm text-rose-700 font-medium">{error}</p>
-          <Button variant="secondary" onClick={() => fetchPosts(1)}>
+        <div className="p-8 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-center space-y-3">
+          <p className="text-sm font-semibold text-rose-600 dark:text-rose-300">{error}</p>
+          <Button variant="secondary" size="sm" onClick={() => fetchPosts(1)}>
             Try Again
           </Button>
         </div>
       ) : posts.length === 0 ? (
-        <EmptyState
-          icon={Trophy}
-          title="No achievements found"
-          description={
-            searchQuery || selectedCategory !== 'ALL' || activeSkillId
-              ? 'Try adjusting your filters or search keywords to discover more achievements.'
-              : 'Be the first student on campus to share an achievement, hackathon win, or completed project!'
-          }
-          actionLabel="Share an Achievement"
-          onAction={() => setIsCreateModalOpen(true)}
-        />
+        <div className="p-12 rounded-3xl bg-white dark:bg-[#0c1222]/80 border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-sm">
+          <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+            <Trophy className="w-7 h-7 text-amber-500 dark:text-amber-400" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-900 dark:text-white">No achievements found</h3>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+            {searchQuery || selectedCategory !== 'ALL' || activeSkillId
+              ? 'No matching achievements found for current filters. Try resetting filters or searching for other keywords.'
+              : 'Be the very first student to post an achievement, project demo, or hackathon victory!'}
+          </p>
+          <Button
+            onClick={() => openCreateModalWith(null)}
+            className="bg-brand-600 hover:bg-brand-500 text-white rounded-xl shadow-md gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Share Achievement</span>
+          </Button>
+        </div>
       ) : (
         <div className="space-y-6">
-          {/* Posts Stream */}
-          <div className="grid grid-cols-1 gap-6">
-            {posts.map((post) => (
-              <PostCard
-                key={post.id}
-                post={post}
-                currentUserId={user?.id}
-                onPostDeleted={handlePostDeleted}
-                onSkillClick={handleSkillFilter}
-              />
-            ))}
-          </div>
+          {posts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              currentUserId={user?.id}
+              onPostDeleted={handlePostDeleted}
+              onSkillClick={handleSkillFilter}
+            />
+          ))}
 
-          {/* Pagination: Load More */}
-          {pagination.page < pagination.totalPages && (
-            <div className="flex justify-center pt-4">
+          {/* Pagination Controls */}
+          {pagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 pt-4">
               <Button
                 variant="secondary"
-                onClick={() => fetchPosts(pagination.page + 1, true)}
-                className="gap-2 px-8 py-3 rounded-2xl shadow-xs hover:shadow-md transition-all font-semibold"
+                size="sm"
+                disabled={pagination.page <= 1}
+                onClick={() => fetchPosts(pagination.page - 1)}
+                className="border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
               >
-                <span>Load More Achievements</span>
-                <ChevronDown className="w-4 h-4" />
+                Previous
+              </Button>
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={pagination.page >= pagination.totalPages}
+                onClick={() => fetchPosts(pagination.page + 1)}
+                className="border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              >
+                Next
               </Button>
             </div>
           )}
         </div>
       )}
 
-      {/* Create Post Modal */}
+      {/* Create Achievement Modal */}
       <CreatePostModal
         isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setModalInitialMedia(null);
+        }}
         onPostCreated={handlePostCreated}
         authorProfile={user}
+        initialMediaType={modalInitialMedia}
       />
     </div>
   );

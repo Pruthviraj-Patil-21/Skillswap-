@@ -23,6 +23,8 @@ import {
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { Logo } from '../common/Logo.jsx';
+import { ThemeToggle } from '../common/ThemeToggle.jsx';
+import { getMediaUrl, getInitials } from '../../utils/media.js';
 
 export function StudentLayout() {
   const { user, isAdmin, logout } = useAuth();
@@ -49,46 +51,53 @@ export function StudentLayout() {
     navigate('/');
   };
 
+  const avatarUrl = user?.profile?.avatarUrl ? getMediaUrl(user.profile.avatarUrl) : '';
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-brand-500 selection:text-white">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#080c16] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-brand-500 selection:text-white transition-colors duration-200">
+      
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-2xs">
+      <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#0c1222]/90 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800/80 shadow-xs dark:shadow-glass">
         <div className="px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 max-w-7xl mx-auto w-full">
+          
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-              className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+              className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               aria-label="Toggle navigation"
             >
               {mobileSidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
 
-            <Logo variant="full" theme="light" to="/student" size="sm" />
+            <Logo variant="full" theme="auto" to="/student" size="sm" />
           </div>
 
           <div className="flex items-center gap-3">
-            {/* Karma Badge */}
-            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-2xs">
-              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+            {/* Karma Rating Chip */}
+            <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold shadow-2xs">
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
               <span>Karma: {user?.profile?.karmaScore !== undefined ? Number(user.profile.karmaScore).toFixed(1) : '5.0'}</span>
             </div>
 
-            {/* Admin Switcher if role permits */}
+            {/* Admin Portal Switcher */}
             {isAdmin && (
               <Link
                 to="/admin"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-violet-700 bg-violet-50 hover:bg-violet-100 border border-violet-200 transition-colors"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 hover:bg-violet-100 dark:hover:bg-violet-500/25 border border-violet-200 dark:border-violet-500/30 transition-colors"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Admin Console
               </Link>
             )}
 
+            {/* Theme Toggle Button */}
+            <ThemeToggle size="sm" />
+
             {/* Notifications Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="relative p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 title="Notifications"
                 aria-label="Notifications"
               >
@@ -106,36 +115,28 @@ export function StudentLayout() {
                     initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
-                    className="absolute right-0 mt-2 w-80 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-dropdown border border-slate-200/90 py-3 z-50 overflow-hidden"
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                    className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-[#0c1222] backdrop-blur-2xl rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 py-3 z-50 overflow-hidden text-slate-900 dark:text-slate-100"
                   >
-                    <div className="px-4 pb-2.5 border-b border-slate-100 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-slate-900">Notifications</h4>
-                        {unreadCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 text-brand-700">
-                            {unreadCount} new
-                          </span>
-                        )}
-                      </div>
+                    <div className="px-4 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Notifications</p>
                       {unreadCount > 0 && (
                         <button
                           onClick={markAllNotificationsRead}
-                          className="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1"
+                          className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline"
                         >
-                          <Check className="w-3 h-3" /> Mark read
+                          Mark all read
                         </button>
                       )}
                     </div>
 
-                    <div className="max-h-80 overflow-y-auto divide-y divide-slate-50">
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
                       {notifications.length === 0 ? (
-                        <div className="px-4 py-8 text-center text-xs text-slate-400">
-                          <Bell className="w-6 h-6 mx-auto mb-2 text-slate-300" />
-                          No notifications yet. Exchange requests and messages will appear here.
+                        <div className="py-8 text-center text-xs text-slate-400">
+                          No notifications yet.
                         </div>
                       ) : (
-                        notifications.slice(0, 10).map((n) => (
+                        notifications.map((n) => (
                           <div
                             key={n.id}
                             onClick={() => {
@@ -145,18 +146,18 @@ export function StudentLayout() {
                                 navigate(n.link);
                               }
                             }}
-                            className={`px-4 py-3 hover:bg-slate-50 cursor-pointer transition-colors ${
-                              !n.isRead ? 'bg-brand-50/50' : ''
+                            className={`px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-900 cursor-pointer transition-colors ${
+                              !n.isRead ? 'bg-brand-50/60 dark:bg-brand-500/10' : ''
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-xs font-bold text-slate-900">{n.title}</p>
+                              <p className="text-xs font-bold text-slate-900 dark:text-white">{n.title}</p>
                               {!n.isRead && (
-                                <span className="w-2 h-2 rounded-full bg-brand-600 shrink-0 mt-1 shadow-xs" />
+                                <span className="w-2 h-2 rounded-full bg-brand-500 shrink-0 mt-1 shadow-xs" />
                               )}
                             </div>
-                            <p className="text-xs text-slate-600 mt-1 leading-relaxed line-clamp-2">{n.message}</p>
-                            <span className="text-[10px] text-slate-400 mt-1.5 block font-medium">
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2">{n.message}</p>
+                            <span className="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5 block font-medium">
                               {new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
@@ -168,30 +169,29 @@ export function StudentLayout() {
               </AnimatePresence>
             </div>
 
-            {/* Student profile chip */}
-            <Link to="/student/profile" className="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 group hover:opacity-90 transition-opacity">
-              {user?.profile?.avatarUrl ? (
-                <img
-                  src={user.profile.avatarUrl.startsWith('http') ? user.profile.avatarUrl : `${user.profile.avatarUrl}`}
-                  alt={user?.fullName || 'Student avatar'}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-indigo-500/20 shadow-xs"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
-                  }}
-                />
-              ) : null}
-              <div
-                className={`w-8 h-8 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-xs items-center justify-center shadow-xs ${
-                  user?.profile?.avatarUrl ? 'hidden' : 'flex'
-                }`}
-              >
-                {user?.fullName?.charAt(0) || 'S'}
+            {/* Student Profile Chip */}
+            <Link to="/student/profile" className="flex items-center gap-2.5 pl-2.5 border-l border-slate-200 dark:border-slate-800 group hover:opacity-90 transition-opacity">
+              <div className="relative w-8 h-8 rounded-full overflow-hidden bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center ring-2 ring-slate-200 dark:ring-slate-800 shadow-sm shrink-0">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={user?.fullName || 'Student'}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                    }}
+                  />
+                ) : null}
+                <span className={avatarUrl ? 'sr-only' : ''}>
+                  {getInitials(user?.fullName)}
+                </span>
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-xs font-bold text-slate-900 leading-tight group-hover:text-indigo-600 transition-colors">{user?.fullName}</p>
-                <p className="text-[10px] text-slate-500 font-medium truncate max-w-[120px]">
-                  {user?.profile?.department || 'Verified Student'}
+                <p className="text-xs font-bold text-slate-800 dark:text-white leading-tight group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                  {user?.fullName}
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[120px]">
+                  {user?.profile?.department || 'Apex Student'}
                 </p>
               </div>
             </Link>
@@ -201,11 +201,12 @@ export function StudentLayout() {
 
       {/* Main Container */}
       <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6">
-        {/* Sidebar Desktop */}
+        
+        {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-64 shrink-0">
-          <div className="sticky top-24 bg-white/95 rounded-2xl border border-slate-200/80 p-3.5 shadow-soft space-y-1 backdrop-blur-sm">
+          <div className="sticky top-24 bg-white dark:bg-[#0c1222]/90 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800/80 p-3.5 shadow-sm dark:shadow-glass space-y-1 backdrop-blur-xl">
             <div className="px-3 py-2 mb-1 flex items-center justify-between">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Student Navigation</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Student Navigation</p>
             </div>
 
             {navLinks.map((link) => {
@@ -218,21 +219,21 @@ export function StudentLayout() {
                   className={({ isActive }) =>
                     `group relative flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                       isActive
-                        ? 'bg-brand-600 text-white shadow-sm shadow-brand-500/20'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
+                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300 font-bold shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                     }`
                   }
                 >
                   <Icon className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
-                  <span>{link.label}</span>
+                  <span className="flex-1">{link.label}</span>
                 </NavLink>
               );
             })}
 
-            <div className="pt-3 mt-3 border-t border-slate-100">
+            <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800/80">
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition-colors"
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/25 transition-colors"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
                 <span>Sign Out</span>
@@ -241,41 +242,37 @@ export function StudentLayout() {
           </div>
         </aside>
 
-        {/* Mobile Sidebar Modal with Framer Motion */}
+        {/* Mobile Navigation Drawer */}
         <AnimatePresence>
           {mobileSidebarOpen && (
-            <div className="lg:hidden fixed inset-0 z-50 flex">
+            <>
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
                 onClick={() => setMobileSidebarOpen(false)}
+                className="fixed inset-0 bg-slate-950/60 z-40 lg:hidden backdrop-blur-sm"
               />
+
               <motion.div
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
                 exit={{ x: '-100%' }}
-                transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="relative w-72 bg-white h-full shadow-2xl p-5 flex flex-col justify-between z-10"
+                transition={{ type: 'spring', damping: 25, stiffness: 280 }}
+                className="fixed inset-y-0 left-0 w-72 bg-white dark:bg-[#0c1222] border-r border-slate-200 dark:border-slate-800 z-50 p-4 flex flex-col justify-between overflow-y-auto"
               >
-                <div>
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-xl bg-brand-600 flex items-center justify-center text-white">
-                        <Sparkles className="w-4 h-4 text-white" />
-                      </div>
-                      <span className="font-bold text-slate-900">SkillSwap Campus</span>
-                    </div>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <Logo variant="full" theme="auto" to="/student" size="sm" />
                     <button
                       onClick={() => setMobileSidebarOpen(false)}
-                      className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                      className="p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                     >
                       <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  <div className="py-4 space-y-1">
+                  <nav className="space-y-1">
                     {navLinks.map((link) => {
                       const Icon = link.icon;
                       return (
@@ -285,10 +282,10 @@ export function StudentLayout() {
                           end={link.end}
                           onClick={() => setMobileSidebarOpen(false)}
                           className={({ isActive }) =>
-                            `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                            `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                               isActive
-                                ? 'bg-brand-600 text-white shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                                ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300 font-bold'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                             }`
                           }
                         >
@@ -297,31 +294,34 @@ export function StudentLayout() {
                         </NavLink>
                       );
                     })}
-                  </div>
+                  </nav>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100">
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
                   <button
                     onClick={() => {
                       setMobileSidebarOpen(false);
                       handleLogout();
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/25 transition-colors"
                   >
-                    <LogOut className="w-4 h-4 shrink-0" />
+                    <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>
                   </button>
                 </div>
               </motion.div>
-            </div>
+            </>
           )}
         </AnimatePresence>
 
-        {/* Main Content Area */}
+        {/* Dynamic Route Content */}
         <main className="flex-1 min-w-0">
           <Outlet />
         </main>
+
       </div>
     </div>
   );
 }
+
+export default StudentLayout;

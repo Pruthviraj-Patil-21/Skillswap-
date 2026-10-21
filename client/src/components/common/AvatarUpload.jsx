@@ -1,26 +1,36 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Upload, Trash2, AlertCircle, Check, Loader2 } from 'lucide-react';
 import { api } from '../../services/api.js';
+import { getMediaUrl, getInitials } from '../../utils/media.js';
 
 export function AvatarUpload({
   currentAvatarUrl,
+  currentUrl,
   userName = 'Student',
   onAvatarUpdated,
+  onUploaded,
   className = '',
 }) {
-  const [previewUrl, setPreviewUrl] = useState(currentAvatarUrl || '');
+  const initialUrl = currentAvatarUrl || currentUrl || '';
+  const [previewUrl, setPreviewUrl] = useState(initialUrl);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const fileInputRef = useRef(null);
 
+  const notifyChange = (url) => {
+    if (onAvatarUpdated) onAvatarUpdated(url);
+    if (onUploaded) onUploaded(url);
+  };
+
   // Sync if prop changes externally
-  React.useEffect(() => {
-    if (currentAvatarUrl !== undefined) {
-      setPreviewUrl(currentAvatarUrl || '');
+  useEffect(() => {
+    const nextUrl = currentAvatarUrl !== undefined ? currentAvatarUrl : currentUrl;
+    if (nextUrl !== undefined) {
+      setPreviewUrl(nextUrl || '');
     }
-  }, [currentAvatarUrl]);
+  }, [currentAvatarUrl, currentUrl]);
 
   const handleFileSelect = async (e) => {
     const file = e.target.files?.[0];
@@ -54,20 +64,23 @@ export function AvatarUpload({
       formData.append('avatar', file);
 
       const res = await api.postFormData('/profile/avatar', formData);
-      const serverUrl = res.data?.avatarUrl || localPreview;
-      setPreviewUrl(serverUrl);
-      setSuccess('Profile picture updated successfully!');
-      setTimeout(() => setSuccess(''), 3000);
-
-      if (onAvatarUpdated) {
-        onAvatarUpdated(serverUrl);
+      const serverUrl = res.data?.avatarUrl;
+      if (!serverUrl) {
+        throw new Error('Server did not return updated avatar reference.');
       }
+
+      // Add cache-busting timestamp so browser reloads newly saved picture immediately
+      const displayUrl = `${getMediaUrl(serverUrl)}?t=${Date.now()}`;
+      setPreviewUrl(displayUrl);
+      setSuccess('Profile picture updated successfully!');
+      setTimeout(() => setSuccess(''), 3500);
+
+      notifyChange(serverUrl);
     } catch (err) {
-      setError(err.message || 'Failed to upload image. Please try again.');
-      setPreviewUrl(currentAvatarUrl || '');
+      setError(err.message || 'Failed to upload profile picture. Please try again.');
+      setPreviewUrl(initialUrl);
     } finally {
       setUploading(false);
-      // Reset input value to allow re-selecting same file if desired
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
@@ -80,11 +93,8 @@ export function AvatarUpload({
       await api.delete('/profile/avatar');
       setPreviewUrl('');
       setSuccess('Profile picture removed.');
-      setTimeout(() => setSuccess(''), 3000);
-
-      if (onAvatarUpdated) {
-        onAvatarUpdated(null);
-      }
+      setTimeout(() => setSuccess(''), 3500);
+      notifyChange(null);
     } catch (err) {
       setError(err.message || 'Failed to remove picture.');
     } finally {
@@ -96,11 +106,15 @@ export function AvatarUpload({
     <div className={`space-y-3 ${className}`}>
       <div className="flex flex-col sm:flex-row items-center gap-5">
         {/* Clickable Avatar Circle */}
-        <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-          <div className="w-24 h-24 rounded-2xl overflow-hidden bg-gradient-to-tr from-brand-600 to-indigo-600 ring-4 ring-slate-100 shadow-md flex items-center justify-center text-white font-extrabold text-3xl select-none transition-transform group-hover:scale-102">
+        <div
+          className="relative group cursor-pointer"
+          onClick={() => fileInputRef.current?.click()}
+          title="Click to change profile picture"
+        >
+          <div className="w-24 h-24 rounded-2xl overflow-hidden bg-gradient-to-tr from-brand-600 to-indigo-600 ring-4 ring-slate-100 dark:ring-slate-800 shadow-md flex items-center justify-center text-white font-extrabold text-2xl select-none transition-transform group-hover:scale-102">
             {previewUrl ? (
               <img
-                src={previewUrl}
+                src={getMediaUrl(previewUrl)}
                 alt={userName}
                 className="w-full h-full object-cover"
                 onError={(e) => {
@@ -114,14 +128,14 @@ export function AvatarUpload({
                 previewUrl ? 'hidden' : 'flex'
               }`}
             >
-              {userName?.charAt(0) || 'S'}
+              {getInitials(userName)}
             </div>
           </div>
 
           {/* Hover overlay */}
-          <div className="absolute inset-0 rounded-2xl bg-slate-900/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold gap-1 backdrop-blur-2xs">
+          <div className="absolute inset-0 rounded-2xl bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-semibold gap-1 backdrop-blur-2xs">
             {uploading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
+              <Loader2 className="w-6 h-6 animate-spin text-white" />
             ) : (
               <>
                 <Camera className="w-5 h-5" />
@@ -148,17 +162,17 @@ export function AvatarUpload({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-bold transition-all shadow-2xs active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/40 dark:hover:bg-brand-900/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-500/30 text-xs font-bold transition-all shadow-2xs active:scale-95 disabled:opacity-50"
             >
               {uploading ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  Uploading...
+                  <span>Uploading...</span>
                 </>
               ) : (
                 <>
                   <Upload className="w-3.5 h-3.5" />
-                  Upload Photo
+                  <span>Upload Photo</span>
                 </>
               )}
             </button>
@@ -168,15 +182,15 @@ export function AvatarUpload({
                 type="button"
                 onClick={handleRemoveAvatar}
                 disabled={uploading}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition-all active:scale-95 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/30 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 border border-slate-200 dark:border-white/10 hover:border-rose-200 dark:hover:border-rose-500/30 text-xs font-semibold transition-all active:scale-95 disabled:opacity-50"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Remove
+                <span>Remove</span>
               </button>
             )}
           </div>
 
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
             Upload your student profile photo (JPEG, PNG, or WebP). Maximum size 5 MB.
           </p>
         </div>
@@ -189,9 +203,9 @@ export function AvatarUpload({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2"
+            className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2"
           >
-            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{success}</span>
           </motion.div>
         )}
@@ -201,9 +215,9 @@ export function AvatarUpload({
             initial={{ opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2"
+            className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 text-xs font-semibold flex items-center gap-2"
           >
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
             <span>{error}</span>
           </motion.div>
         )}

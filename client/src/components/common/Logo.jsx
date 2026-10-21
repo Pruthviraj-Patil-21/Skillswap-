@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useTheme } from '../../context/ThemeContext.jsx';
 
 /**
  * Skillswap Campus - Official Brand Mark and Identity Component
@@ -70,13 +71,22 @@ export function LogoIcon({ size = 36, className = '' }) {
 
 export function Logo({
   variant = 'full',
-  theme = 'light',
+  theme = 'auto',
   size = 'md',
   to = '/',
   clickable = true,
   className = '',
 }) {
-  const isDark = theme === 'dark';
+  let isContextDark = false;
+  try {
+    const themeContext = useTheme();
+    isContextDark = themeContext.isDark;
+  } catch (e) {
+    // fallback if used outside ThemeProvider
+    isContextDark = false;
+  }
+
+  const isDark = theme === 'auto' ? isContextDark : theme === 'dark';
 
   const iconSizes = {
     sm: 28,

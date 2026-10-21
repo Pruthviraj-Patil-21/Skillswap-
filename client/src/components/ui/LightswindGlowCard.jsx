@@ -8,8 +8,8 @@ import React, { useRef, useState } from 'react';
 export function LightswindGlowCard({
   children,
   className = '',
-  spotlightColor = 'rgba(99, 102, 241, 0.12)',
-  borderColor = 'rgba(129, 140, 248, 0.3)',
+  spotlightColor = 'rgba(99, 102, 241, 0.22)',
+  borderColor = 'rgba(129, 140, 248, 0.6)',
   onClick,
   ...props
 }) {
@@ -33,14 +33,14 @@ export function LightswindGlowCard({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={onClick}
-      className={`group relative rounded-2xl bg-white border border-slate-200/90 p-6 shadow-soft transition-all duration-300 hover:shadow-card hover:border-slate-300 overflow-hidden ${
+      className={`group relative rounded-3xl bg-slate-900/80 backdrop-blur-xl border border-white/10 p-6 shadow-xl transition-all duration-300 hover:shadow-2xl hover:shadow-indigo-500/10 hover:border-white/20 overflow-hidden text-slate-100 ${
         onClick ? 'cursor-pointer hover:-translate-y-1' : ''
       } ${className}`}
       {...props}
     >
       {/* Radial Spotlight Glow on Mouse Hover */}
       <div
-        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
           background: isHovered
             ? `radial-gradient(400px circle at ${mousePos.x}px ${mousePos.y}px, ${spotlightColor}, transparent 70%)`
@@ -51,7 +51,7 @@ export function LightswindGlowCard({
 
       {/* Subtle Border Spotlight */}
       <div
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         style={{
           border: `1.5px solid ${borderColor}`,
           maskImage: isHovered

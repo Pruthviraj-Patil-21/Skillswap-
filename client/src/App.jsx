@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { SocketProvider } from './context/SocketContext.jsx';
 
@@ -68,89 +69,91 @@ function ProtectedAdminRoute({ children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <SocketProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public website */}
-            <Route
-              path="/"
-              element={
-                <PublicLayout>
-                  <Landing />
-                </PublicLayout>
-              }
-            />
-            <Route
-              path="/discover"
-              element={
-                <PublicLayout>
-                  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <DiscoverSkills />
-                  </div>
-                </PublicLayout>
-              }
-            />
-            <Route
-              path="/community"
-              element={
-                <PublicLayout>
-                  <CommunityFeed />
-                </PublicLayout>
-              }
-            />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <SocketProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public website */}
+              <Route
+                path="/"
+                element={
+                  <PublicLayout>
+                    <Landing />
+                  </PublicLayout>
+                }
+              />
+              <Route
+                path="/discover"
+                element={
+                  <PublicLayout>
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                      <DiscoverSkills />
+                    </div>
+                  </PublicLayout>
+                }
+              />
+              <Route
+                path="/community"
+                element={
+                  <PublicLayout>
+                    <CommunityFeed />
+                  </PublicLayout>
+                }
+              />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
-            {/* Authenticated Student Portal */}
-            <Route
-              path="/student"
-              element={
-                <ProtectedStudentRoute>
-                  <StudentLayout />
-                </ProtectedStudentRoute>
-              }
-            >
-              <Route index element={<Dashboard />} />
-              <Route path="community" element={<CommunityFeed />} />
-              <Route path="discover" element={<DiscoverSkills />} />
-              <Route path="profile/:studentId" element={<StudentProfile />} />
-              <Route path="profile" element={<EditProfile />} />
-              <Route path="requests/new" element={<SendRequest />} />
-              <Route path="requests/new/:studentId" element={<SendRequest />} />
-              <Route path="requests/incoming" element={<IncomingRequests />} />
-              <Route path="requests/sent" element={<SentRequests />} />
-              <Route path="messages" element={<Messages />} />
-              <Route path="exchanges" element={<MyExchanges />} />
-              <Route path="blocked" element={<BlockedUsers />} />
-            </Route>
+              {/* Authenticated Student Portal */}
+              <Route
+                path="/student"
+                element={
+                  <ProtectedStudentRoute>
+                    <StudentLayout />
+                  </ProtectedStudentRoute>
+                }
+              >
+                <Route index element={<Dashboard />} />
+                <Route path="community" element={<CommunityFeed />} />
+                <Route path="discover" element={<DiscoverSkills />} />
+                <Route path="profile" element={<EditProfile />} />
+                <Route path="profile/:studentId" element={<StudentProfile />} />
+                <Route path="requests/new" element={<SendRequest />} />
+                <Route path="requests/new/:studentId" element={<SendRequest />} />
+                <Route path="requests/incoming" element={<IncomingRequests />} />
+                <Route path="requests/sent" element={<SentRequests />} />
+                <Route path="messages" element={<Messages />} />
+                <Route path="exchanges" element={<MyExchanges />} />
+                <Route path="blocked" element={<BlockedUsers />} />
+              </Route>
 
-            {/* Administrative Portal */}
-            <Route
-              path="/admin"
-              element={
-                <ProtectedAdminRoute>
-                  <AdminLayout />
-                </ProtectedAdminRoute>
-              }
-            >
-              <Route index element={<AdminOverview />} />
-              <Route path="students" element={<StudentManagement />} />
-              <Route path="verification" element={<VerificationQueue />} />
-              <Route path="skills" element={<SkillModeration />} />
-              <Route path="reports" element={<ReportsModeration />} />
-              <Route path="administrators" element={<AdministratorManagement />} />
-              <Route path="audit" element={<AuditLog />} />
-              <Route path="settings" element={<PlatformSettings />} />
-            </Route>
+              {/* Administrative Portal */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminLayout />
+                  </ProtectedAdminRoute>
+                }
+              >
+                <Route index element={<AdminOverview />} />
+                <Route path="students" element={<StudentManagement />} />
+                <Route path="verification" element={<VerificationQueue />} />
+                <Route path="skills" element={<SkillModeration />} />
+                <Route path="reports" element={<ReportsModeration />} />
+                <Route path="administrators" element={<AdministratorManagement />} />
+                <Route path="audit" element={<AuditLog />} />
+                <Route path="settings" element={<PlatformSettings />} />
+              </Route>
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </SocketProvider>
-    </AuthProvider>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </SocketProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

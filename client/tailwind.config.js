@@ -4,6 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -33,17 +34,20 @@ export default {
           900: '#4c1d95',
         },
         surface: {
-          bg: '#f8fafc',
-          card: '#ffffff',
-          subtle: '#f1f5f9',
-          border: '#e2e8f0',
-          dark: '#0f172a',
-          darkCard: '#1e293b',
-          darkBorder: '#334155',
+          bg: '#090d16',
+          card: '#0f172a',
+          cardElevated: '#172033',
+          subtle: '#1e293b',
+          border: 'rgba(255, 255, 255, 0.08)',
+          borderHover: 'rgba(99, 102, 241, 0.35)',
+          lightBg: '#f8fafc',
+          lightCard: '#ffffff',
+          lightBorder: '#e2e8f0',
         }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['Outfit', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         soft: '0 2px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02)',
