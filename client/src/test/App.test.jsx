@@ -6,16 +6,18 @@ import { Button } from '../components/common/Button.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 
 describe('SkillSwap Campus Frontend Tests', () => {
-  it('renders landing page with headline and college context', () => {
+  it('renders landing page with headline and hero badges', () => {
     render(<App />);
-    expect(screen.getByText(/Learn Together./i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Grow Together./i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Apex Institute of Technology/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Swap skills\.|Learn skills\./i)).toBeInTheDocument();
+    expect(screen.getByText(/Share knowledge./i)).toBeInTheDocument();
+    expect(screen.getByText(/Grow together./i)).toBeInTheDocument();
+    expect(screen.getByText(/Learn. Share. Grow./i)).toBeInTheDocument();
   });
 
   it('renders primary Call-to-Action buttons', () => {
     render(<App />);
-    expect(screen.getByRole('button', { name: /Get Started Free/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Find Your Skill Partner/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Explore Skills/i }).length).toBeGreaterThan(0);
   });
 
   it('Button component renders variants and loading states', () => {

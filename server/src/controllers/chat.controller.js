@@ -281,6 +281,17 @@ export const sendMessage = async (req, res, next) => {
       },
     });
 
+    // Real-time broadcast if Socket.IO is attached to Express app
+    const io = req.app?.get('io');
+    if (io) {
+      io.to(`conversation:${conversationId}`).emit('new_message', message);
+      io.to(`user:${peerId}`).emit('notification', {
+        title: `New message from ${req.user.fullName}`,
+        message: content.length > 50 ? `${content.slice(0, 50)}...` : content,
+        conversationId,
+      });
+    }
+
     return successResponse(res, 'Message sent successfully.', message, 201);
   } catch (error) {
     next(error);

@@ -1,0 +1,21 @@
+.skillswap-hero-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: pan-y;
+  background: transparent;
+  overflow: visible;
+}
+
+.skillswap-hero-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: auto;
+  cursor: default;
+  background: transparent;
+}

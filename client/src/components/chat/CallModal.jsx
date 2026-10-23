@@ -121,6 +121,12 @@ export function CallModal({
   // Get user media stream
   const getMedia = async (withVideo) => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const err = new Error('SECURE_CONTEXT_REQUIRED');
+        err.name = 'SecureContextRequiredError';
+        throw err;
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: withVideo ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false,
@@ -133,7 +139,9 @@ export function CallModal({
       return stream;
     } catch (err) {
       let msg = 'Failed to access camera or microphone.';
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      if (err.name === 'SecureContextRequiredError' || err.message === 'SECURE_CONTEXT_REQUIRED') {
+        msg = 'Camera & Microphone require a secure context (HTTPS, localhost, or Chrome flag unsafely-treat-insecure-origin-as-secure).';
+      } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
         msg = 'Permission denied. Please allow microphone & camera access in your browser.';
       } else if (err.name === 'NotFoundError') {
         msg = 'No audio or video device was found on your computer.';

@@ -162,33 +162,31 @@ export function StudentProfile() {
   const myTeaches = user?.profile?.skills?.filter((s) => s.type === 'TEACH') || [];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-16 text-slate-900 dark:text-slate-100 animate-fade-in">
+    <div className="max-w-4xl mx-auto space-y-6 pb-16 text-neutral-900 animate-fade-in">
       {/* Back button */}
       <div>
         <button
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-600 hover:text-neutral-950 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
         </button>
       </div>
 
-      {/* Header Profile Card with Obsidian Glassmorphism */}
+      {/* Header Profile Card */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-6 sm:p-8 space-y-6 relative overflow-hidden"
+        className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-6 sm:p-8 space-y-6 relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-brand-500/10 blur-3xl pointer-events-none" />
-
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 relative z-10">
           <div className="flex items-center gap-4">
             {student.profile?.avatarUrl ? (
               <img
                 src={student.profile.avatarUrl}
                 alt={student.fullName}
-                className="w-20 h-20 rounded-3xl object-cover ring-4 ring-slate-200 dark:ring-slate-800 shadow-xl shadow-brand-500/15 shrink-0"
+                className="w-20 h-20 rounded-full object-cover ring-4 ring-black/10 shadow-xs shrink-0"
                 onError={(e) => {
                   e.target.style.display = 'none';
                   if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
@@ -196,7 +194,7 @@ export function StudentProfile() {
               />
             ) : null}
             <div
-              className={`w-20 h-20 rounded-3xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 text-white font-extrabold text-2xl items-center justify-center shadow-xl shadow-brand-500/25 ring-4 ring-slate-200 dark:ring-slate-800 shrink-0 ${
+              className={`w-20 h-20 rounded-full bg-black text-white font-extrabold text-2xl items-center justify-center shadow-xs ring-4 ring-black/10 shrink-0 ${
                 student.profile?.avatarUrl ? 'hidden' : 'flex'
               }`}
             >
@@ -204,22 +202,22 @@ export function StudentProfile() {
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-display">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-950 tracking-tight font-display">
                   {student.fullName}
                 </h1>
                 {student.isVerified && (
-                  <Badge variant="emerald" size="sm" className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-900 border border-emerald-500/30">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                     Verified Student
-                  </Badge>
+                  </span>
                 )}
                 {isSelf && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 border border-brand-500/30">
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#ebe8e2] text-neutral-900 border border-black/10">
                     Your Profile
                   </span>
                 )}
               </div>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
+              <p className="text-xs sm:text-sm text-neutral-600 mt-1 font-medium">
                 {student.profile?.department || 'Apex Institute'} • Year {student.profile?.year || '1'}
               </p>
             </div>
@@ -229,23 +227,21 @@ export function StudentProfile() {
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             {isSelf ? (
               <Link to="/student/profile/edit" className="w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  className="w-full gap-2 !py-2.5 !rounded-xl shadow-lg shadow-brand-500/25 font-semibold text-xs sm:text-sm"
+                <button
+                  className="w-full bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-5 py-2.5 text-xs shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Edit3 className="w-4 h-4" />
                   <span>Edit Profile & Skills</span>
-                </Button>
+                </button>
               </Link>
             ) : (
               <Link to={`/student/requests/new/${studentId}`} className="w-full sm:w-auto">
-                <Button
-                  variant="primary"
-                  className="w-full gap-2 !py-2.5 !rounded-xl shadow-lg shadow-brand-500/25 font-semibold text-xs sm:text-sm"
+                <button
+                  className="w-full bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-5 py-2.5 text-xs shadow-xs hover:shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Repeat className="w-4 h-4" />
                   <span>Send Exchange Request</span>
-                </Button>
+                </button>
               </Link>
             )}
           </div>
@@ -253,36 +249,36 @@ export function StudentProfile() {
 
         {/* Bio */}
         {student.profile?.bio && (
-          <div className="border-t border-slate-200/80 dark:border-slate-800/80 pt-5">
-            <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">About</h4>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+          <div className="border-t border-black/[0.08] pt-5">
+            <h4 className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 mb-1.5">About</h4>
+            <p className="text-sm text-neutral-800 leading-relaxed font-normal">
               {student.profile.bio}
             </p>
           </div>
         )}
 
         {/* Meta details */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 text-xs">
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block font-medium text-[11px]">Karma Score</span>
-            <div className="flex items-center gap-1.5 mt-1 font-bold text-slate-900 dark:text-white text-base">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-5 border-t border-black/[0.08] text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#ebe8e2]/80 border border-black/10">
+            <span className="text-neutral-600 block font-medium text-[11px]">Karma Score</span>
+            <div className="flex items-center gap-1.5 mt-1 font-bold text-neutral-950 text-base">
               <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
               <span>{student.profile?.karmaScore ? student.profile.karmaScore.toFixed(1) : '5.0'}</span>
-              <span className="text-slate-500 font-normal text-xs">/ 5.0</span>
+              <span className="text-neutral-500 font-normal text-xs">/ 5.0</span>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block font-medium text-[11px]">Completed Swaps</span>
-            <p className="mt-1 font-bold text-slate-900 dark:text-white text-base">
-              {student.profile?.totalExchanges || 0} <span className="text-slate-500 font-normal text-xs">sessions</span>
+          <div className="p-3.5 rounded-2xl bg-[#ebe8e2]/80 border border-black/10">
+            <span className="text-neutral-600 block font-medium text-[11px]">Completed Swaps</span>
+            <p className="mt-1 font-bold text-neutral-950 text-base">
+              {student.profile?.totalExchanges || 0} <span className="text-neutral-500 font-normal text-xs">sessions</span>
             </p>
           </div>
 
-          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800">
-            <span className="text-slate-500 dark:text-slate-400 block font-medium text-[11px]">Availability</span>
-            <p className="mt-1 font-semibold text-slate-700 dark:text-slate-200 text-sm truncate flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-brand-500 dark:text-brand-400 shrink-0" />
+          <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-[#ebe8e2]/80 border border-black/10">
+            <span className="text-neutral-600 block font-medium text-[11px]">Availability</span>
+            <p className="mt-1 font-semibold text-neutral-800 text-sm truncate flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-neutral-700 shrink-0" />
               {student.profile?.availability || 'Flexible schedule'}
             </p>
           </div>
@@ -292,19 +288,19 @@ export function StudentProfile() {
       {/* Skills Sections */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Offered Skills */}
-        <div className="rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.08]">
             <div className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-brand-500 dark:text-brand-400" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Skills Offered (Can Teach)</h3>
+              <BookOpen className="w-4 h-4 text-neutral-900" />
+              <h3 className="text-base font-bold text-neutral-950 font-display">Skills Offered (Can Teach)</h3>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="indigo" size="xs" className="border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
                 {offeredSkills.length} listed
-              </Badge>
+              </span>
               {isSelf && (
                 <Link to="/student/profile/edit">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-900 hover:underline">
                     <Plus className="w-3 h-3" />
                     Add
                   </span>
@@ -315,12 +311,12 @@ export function StudentProfile() {
 
           {offeredSkills.length === 0 ? (
             <div className="text-center py-8 space-y-2">
-              <p className="text-xs text-slate-500">No skills offered yet.</p>
+              <p className="text-xs text-neutral-500">No skills offered yet.</p>
               {isSelf && (
                 <Link to="/student/profile/edit">
-                  <Button variant="secondary" size="xs" className="!rounded-xl border-slate-200 dark:border-slate-800 text-brand-600 dark:text-brand-400">
+                  <button className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-3 py-1.5 text-xs font-semibold cursor-pointer">
                     + Add Skill to Teach
-                  </Button>
+                  </button>
                 </Link>
               )}
             </div>
@@ -329,18 +325,18 @@ export function StudentProfile() {
               {offeredSkills.map((s) => (
                 <div
                   key={s.id}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200/80 dark:border-slate-800/80 text-xs flex items-start gap-3 hover:border-brand-500/40 transition-colors shadow-sm"
+                  className="p-4 rounded-2xl bg-[#ebe8e2]/80 border border-black/10 text-xs flex items-start gap-3 shadow-xs"
                 >
                   <SkillIcon skillName={s.name} categoryName={s.category} size="md" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white text-sm truncate">{s.name}</span>
-                      <Badge variant="sky" size="xs" className="border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                      <span className="font-bold text-neutral-950 text-sm truncate">{s.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/5 text-neutral-800 border border-black/10">
                         {s.proficiency}
-                      </Badge>
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5">{s.category}</span>
-                    {s.description && <p className="text-slate-700 dark:text-slate-300 pt-1 leading-relaxed">{s.description}</p>}
+                    <span className="text-[11px] text-neutral-600 font-medium block mt-0.5">{s.category}</span>
+                    {s.description && <p className="text-neutral-700 pt-1 leading-relaxed">{s.description}</p>}
                   </div>
                 </div>
               ))}
@@ -349,19 +345,19 @@ export function StudentProfile() {
         </div>
 
         {/* Wanted Skills */}
-        <div className="rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.08]">
             <div className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-violet-500 dark:text-violet-400" />
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Skills Wanted (Wants to Learn)</h3>
+              <Star className="w-4 h-4 text-neutral-900" />
+              <h3 className="text-base font-bold text-neutral-950 font-display">Skills Wanted (Wants to Learn)</h3>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="violet" size="xs" className="border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
                 {wantedSkills.length} listed
-              </Badge>
+              </span>
               {isSelf && (
                 <Link to="/student/profile/edit">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-900 hover:underline">
                     <Plus className="w-3 h-3" />
                     Add
                   </span>
@@ -372,12 +368,12 @@ export function StudentProfile() {
 
           {wantedSkills.length === 0 ? (
             <div className="text-center py-8 space-y-2">
-              <p className="text-xs text-slate-500">No skills requested yet.</p>
+              <p className="text-xs text-neutral-500">No skills requested yet.</p>
               {isSelf && (
                 <Link to="/student/profile/edit">
-                  <Button variant="secondary" size="xs" className="!rounded-xl border-slate-200 dark:border-slate-800 text-violet-600 dark:text-violet-400">
+                  <button className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-3 py-1.5 text-xs font-semibold cursor-pointer">
                     + Add Skill to Learn
-                  </Button>
+                  </button>
                 </Link>
               )}
             </div>
@@ -386,17 +382,17 @@ export function StudentProfile() {
               {wantedSkills.map((s) => (
                 <div
                   key={s.id}
-                  className="p-4 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200/80 dark:border-slate-800/80 text-xs flex items-start gap-3 hover:border-violet-500/40 transition-colors shadow-sm"
+                  className="p-4 rounded-2xl bg-[#ebe8e2]/80 border border-black/10 text-xs flex items-start gap-3 shadow-xs"
                 >
                   <SkillIcon skillName={s.name} categoryName={s.category} size="md" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white text-sm truncate">{s.name}</span>
-                      <Badge variant="violet" size="xs" className="border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                      <span className="font-bold text-neutral-950 text-sm truncate">{s.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/5 text-neutral-800 border border-black/10">
                         {s.proficiency}
-                      </Badge>
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5">{s.category}</span>
+                    <span className="text-[11px] text-neutral-600 font-medium block mt-0.5">{s.category}</span>
                   </div>
                 </div>
               ))}
@@ -406,24 +402,24 @@ export function StudentProfile() {
       </div>
 
       {/* Student Achievements & Campus Community Posts */}
-      <div className="rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-6 space-y-4">
+      <div className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center border border-amber-500/25">
+            <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shadow-xs">
               <Trophy className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Achievements & Projects</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Accomplishments, hackathon wins & milestones</p>
+              <h3 className="text-base font-bold text-neutral-950 font-display">Achievements & Projects</h3>
+              <p className="text-xs text-neutral-600">Accomplishments, hackathon wins & milestones</p>
             </div>
           </div>
-          <Badge variant="amber" size="xs" className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
             {posts.length} {posts.length === 1 ? 'achievement' : 'achievements'}
-          </Badge>
+          </span>
         </div>
 
         {posts.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500 bg-slate-50 dark:bg-[#080d1a] rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div className="py-8 text-center text-xs text-neutral-500 bg-[#ebe8e2]/60 rounded-2xl border border-black/10">
             No achievements or projects posted yet.
           </div>
         ) : (
@@ -441,25 +437,25 @@ export function StudentProfile() {
       </div>
 
       {/* Student Reviews & Feedback */}
-      <div className="rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-6 space-y-4">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white">Peer Feedback & Reviews</h3>
+      <div className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-6 space-y-4">
+        <h3 className="text-base font-bold text-neutral-950 font-display">Peer Feedback & Reviews</h3>
         {student.recentFeedback && student.recentFeedback.length === 0 ? (
-          <p className="text-xs text-slate-500 py-6 text-center">
+          <p className="text-xs text-neutral-500 py-6 text-center">
             No completed exchange reviews recorded yet.
           </p>
         ) : (
           <div className="space-y-3">
             {student.recentFeedback?.map((rev) => (
-              <div key={rev.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080d1a] space-y-2 text-xs">
+              <div key={rev.id} className="p-4 rounded-2xl border border-black/10 bg-[#ebe8e2]/80 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-900 dark:text-white">{rev.authorName}</span>
-                  <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 font-bold">
+                  <span className="font-semibold text-neutral-950">{rev.authorName}</span>
+                  <div className="flex items-center gap-1 text-amber-500 font-bold">
                     <Star className="w-3.5 h-3.5 fill-amber-400" />
                     <span>{rev.rating}.0</span>
                   </div>
                 </div>
-                {rev.comment && <p className="text-slate-700 dark:text-slate-300 leading-relaxed italic">"{rev.comment}"</p>}
-                <span className="text-[10px] text-slate-500 block">
+                {rev.comment && <p className="text-neutral-700 leading-relaxed italic">"{rev.comment}"</p>}
+                <span className="text-[10px] text-neutral-500 block">
                   Skill taught: {rev.skillName || 'General exchange'} •{' '}
                   {new Date(rev.createdAt).toLocaleDateString()}
                 </span>
@@ -471,18 +467,18 @@ export function StudentProfile() {
 
       {/* Moderation Actions (Report & Block) */}
       {!isSelf && (
-        <div className="flex items-center justify-end gap-3 text-xs pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-end gap-3 text-xs pt-4 border-t border-black/[0.08]">
           <button
             onClick={() => setReportModalOpen(true)}
-            className="text-slate-500 hover:text-amber-500 dark:text-slate-400 dark:hover:text-amber-400 flex items-center gap-1 transition-colors"
+            className="text-neutral-600 hover:text-amber-600 flex items-center gap-1 transition-colors cursor-pointer"
           >
             <AlertTriangle className="w-3.5 h-3.5" />
             Report Profile
           </button>
-          <span className="text-slate-300 dark:text-slate-700">•</span>
+          <span className="text-neutral-400">•</span>
           <button
             onClick={handleBlockUser}
-            className="text-slate-500 hover:text-rose-500 dark:text-slate-400 dark:hover:text-rose-400 flex items-center gap-1 transition-colors"
+            className="text-neutral-600 hover:text-rose-600 flex items-center gap-1 transition-colors cursor-pointer"
           >
             <ShieldAlert className="w-3.5 h-3.5" />
             Block Student
@@ -501,8 +497,8 @@ export function StudentProfile() {
             <div
               className={`p-3 rounded-xl text-xs font-medium ${
                 feedbackMsg.type === 'success'
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                  ? 'bg-emerald-500/10 text-emerald-900 border border-emerald-500/30'
+                  : 'bg-rose-500/10 text-rose-900 border border-rose-500/30'
               }`}
             >
               {feedbackMsg.text}
@@ -510,17 +506,17 @@ export function StudentProfile() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
               Select Skill You Want to Learn *
             </label>
             <select
               value={selectedSkillWanted}
               onChange={(e) => setSelectedSkillWanted(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-black/10 text-sm text-neutral-950 bg-[#dedad1]/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
               required
             >
               {offeredSkills.map((s) => (
-                <option key={s.skillId} value={s.skillId} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                <option key={s.skillId} value={s.skillId} className="bg-white text-neutral-950">
                   {s.name} ({s.proficiency})
                 </option>
               ))}
@@ -528,17 +524,17 @@ export function StudentProfile() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
               Skill You Can Offer (Optional)
             </label>
             <select
               value={selectedSkillOffered}
               onChange={(e) => setSelectedSkillOffered(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              className="w-full px-3.5 py-2.5 rounded-2xl border border-black/10 text-sm text-neutral-950 bg-[#dedad1]/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
             >
-              <option value="" className="bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400">-- No specific skill offered --</option>
+              <option value="" className="bg-white text-neutral-500">-- No specific skill offered --</option>
               {myTeaches.map((s) => (
-                <option key={s.skillId} value={s.skillId} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                <option key={s.skillId} value={s.skillId} className="bg-white text-neutral-950">
                   {s.skill?.name || 'Skill'} ({s.proficiency})
                 </option>
               ))}
@@ -555,18 +551,21 @@ export function StudentProfile() {
           />
 
           <div className="pt-2 flex justify-end gap-2.5">
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setRequestModalOpen(false)}
               disabled={sendingRequest}
-              className="!rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+              className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" loading={sendingRequest} className="!rounded-xl shadow-lg shadow-brand-500/25">
+            </button>
+            <button
+              type="submit"
+              disabled={sendingRequest}
+              className="bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-5 py-2 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all disabled:opacity-50"
+            >
               Send Request
-            </Button>
+            </button>
           </div>
         </form>
       </Modal>
@@ -602,21 +601,26 @@ export function StudentProfile() {
           />
 
           <div className="pt-2 flex justify-end gap-2.5">
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setReportModalOpen(false)}
               disabled={submittingReport}
-              className="!rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+              className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer"
             >
               Cancel
-            </Button>
-            <Button variant="danger" size="sm" type="submit" loading={submittingReport} className="!rounded-xl">
+            </button>
+            <button
+              type="submit"
+              disabled={submittingReport}
+              className="rounded-full bg-rose-600 text-white hover:bg-rose-700 px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs"
+            >
               Submit Report
-            </Button>
+            </button>
           </div>
         </form>
       </Modal>
     </div>
   );
 }
+
+export default StudentProfile;

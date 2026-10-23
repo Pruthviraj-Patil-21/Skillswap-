@@ -39,8 +39,10 @@ export function verifyCollegeMembership({ email, collegeId }) {
   const config = getCollegeVerificationConfig();
   const { allowedDomains, verificationMethod, allowAnyEmailDomain, requireAdminVerification, studentIdPattern } = config;
 
-  // 1. Verify Email Domain (unless allowAnyEmailDomain is explicitly enabled in dev)
-  if (!allowAnyEmailDomain) {
+  // 1. Verify Email Domain (unless allowAnyEmailDomain is explicitly enabled or verificationMethod is ADMIN_APPROVAL / OPEN_CAMPUS)
+  const isAnyEmailAllowed = allowAnyEmailDomain || verificationMethod === 'ADMIN_APPROVAL' || verificationMethod === 'OPEN_CAMPUS';
+
+  if (!isAnyEmailAllowed) {
     if (allowedDomains.length === 0) {
       // If no domain is configured, default to safe institutional requirement
       throw new BadRequestError(

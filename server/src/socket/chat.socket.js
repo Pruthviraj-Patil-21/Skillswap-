@@ -13,7 +13,7 @@ export function setupSocket(io) {
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'skillswap_default_secret');
       const user = await prisma.user.findUnique({
         where: { id: decoded.id },
-        select: { id: true, fullName: true, role: true, isSuspended: true },
+        select: { id: true, fullName: true, role: true, isSuspended: true, isVerified: true, verificationStatus: true },
       });
 
       if (!user) {
@@ -177,6 +177,12 @@ export function setupSocket(io) {
         // Check account suspension
         if (conversation.participant1.isSuspended || conversation.participant2.isSuspended) {
           if (callback) callback({ success: false, error: 'Cannot send messages: account suspension is active.' });
+          return;
+        }
+
+        // Check college verification
+        if (socket.user.role === 'STUDENT' && (!socket.user.isVerified || socket.user.verificationStatus !== 'APPROVED')) {
+          if (callback) callback({ success: false, error: 'Cannot send messages: student account is pending college verification.' });
           return;
         }
 
@@ -349,6 +355,12 @@ export function setupSocket(io) {
         // Verify account suspension
         if (conv.participant1.isSuspended || conv.participant2.isSuspended) {
           if (callback) callback({ success: false, error: 'Call unavailable: a participant account is suspended.' });
+          return;
+        }
+
+        // Verify college verification
+        if (socket.user.role === 'STUDENT' && (!socket.user.isVerified || socket.user.verificationStatus !== 'APPROVED')) {
+          if (callback) callback({ success: false, error: 'Calling unavailable: student account is pending college verification.' });
           return;
         }
 

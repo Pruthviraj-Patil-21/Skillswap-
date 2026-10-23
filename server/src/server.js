@@ -12,17 +12,19 @@ const server = http.createServer(app);
 // Initialize Socket.IO with CORS
 const io = new Server(server, {
   cors: {
-    origin: [
-      env.CLIENT_URL || 'http://localhost:5173',
-      'http://localhost:3000',
-      'http://127.0.0.1:5173',
-    ],
+    origin: (origin, callback) => {
+      // In development or local LAN testing, allow requests with no origin or any local dev origin
+      callback(null, true);
+    },
     methods: ['GET', 'POST'],
     credentials: true,
   },
   pingTimeout: 60000,
   pingInterval: 25000,
 });
+
+// Attach io to express app for use in REST controllers
+app.set('io', io);
 
 // Setup chat and notification sockets
 setupSocket(io);

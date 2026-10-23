@@ -5,13 +5,13 @@ import {
   sendMessage,
   sendMessageSchema,
 } from '../controllers/chat.controller.js';
-import { authenticate } from '../middlewares/auth.middleware.js';
+import { authenticate, requireVerified } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validator.middleware.js';
 
 const router = Router();
 
 router.get('/conversations', authenticate, getConversations);
 router.get('/conversations/:conversationId/messages', authenticate, getMessages);
-router.post('/conversations/:conversationId/messages', authenticate, validate(sendMessageSchema), sendMessage);
+router.post('/conversations/:conversationId/messages', authenticate, requireVerified, validate(sendMessageSchema), sendMessage);
 
 export default router;

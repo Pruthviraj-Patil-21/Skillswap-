@@ -8,7 +8,7 @@
   "operationalMode": "COLLEGE_OPERATED",
   "handover": {
     "isTransferred": true,
-    "transferredAt": "2026-10-20T05:22:35.918Z",
+    "transferredAt": "2026-10-23T12:31:57.051Z",
     "transferredByEmail": "admin.platform@apex.edu",
     "transferredToEmail": "admin.college@apex.edu",
     "targetCollegeEntity": "Apex Office of the Dean of Academic Affairs",
@@ -23,6 +23,6 @@
     "maxPendingReportsBeforeAlert": 5,
     "autoSuspendThreshold": 3
   },
-  "updatedAt": "2026-10-20T05:22:35.938Z",
-  "lastUpdatedById": "3bcedb2d-3071-4fe3-af4b-e679f95c2eab"
+  "updatedAt": "2026-10-23T12:31:57.069Z",
+  "lastUpdatedById": "7ed6cdc3-230a-4d07-a924-7252150cd0ba"
 }

@@ -25,6 +25,7 @@ import { SkillPicker } from '../../components/common/SkillPicker.jsx';
 import { SkillIcon } from '../../components/common/SkillIcon.jsx';
 import { AvatarUpload } from '../../components/common/AvatarUpload.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
+import { VerificationStatusCard } from '../../components/verification/VerificationStatusCard.jsx';
 
 const DEPARTMENTS = [
   'Computer Science & Engineering',
@@ -279,31 +280,46 @@ export function EditProfile() {
   const wantedSkills = profile?.skills?.filter((s) => s.type === 'LEARN') || [];
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-slate-900 dark:text-slate-100">
+    <div className="max-w-5xl mx-auto space-y-8 pb-20 text-neutral-900">
       
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-white/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-black/[0.08]">
         <div>
-          <h1 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl font-black font-display tracking-tight text-neutral-950">
             Profile & Skills Hub
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-neutral-600 mt-1">
             Manage your campus credentials and the skills you teach and learn with peers
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold shadow-xs">
+          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#dedad1]/80 border border-black/10 text-neutral-900 text-xs font-semibold backdrop-blur-md shadow-xs">
             <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
             <span>Karma: {profile?.karmaScore ? Number(profile.karmaScore).toFixed(1) : '5.0'}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span>Campus Verified</span>
-          </div>
+          {user?.isVerified || profile?.user?.isVerified ? (
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-900 text-xs font-semibold">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span>Campus Verified</span>
+            </div>
+          ) : user?.verificationStatus === 'REJECTED' || profile?.user?.verificationStatus === 'REJECTED' ? (
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-900 text-xs font-semibold">
+              <AlertCircle className="w-4 h-4 text-rose-600" />
+              <span>Verification Rejected</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-900 text-xs font-semibold">
+              <ShieldCheck className="w-4 h-4 text-amber-600 animate-pulse" />
+              <span>Pending Review</span>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* College Enrollment Verification Hub */}
+      <VerificationStatusCard />
 
       {/* Global Alerts */}
       <AnimatePresence>
@@ -312,9 +328,9 @@ export function EditProfile() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="p-4 bg-emerald-500/15 border border-emerald-500/30 rounded-2xl text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2.5 shadow-lg"
+            className="p-4 bg-emerald-500/15 border border-emerald-500/30 rounded-2xl text-xs font-bold text-emerald-900 flex items-center gap-2.5 shadow-sm"
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>Profile changes saved successfully!</span>
           </motion.div>
         )}
@@ -324,12 +340,12 @@ export function EditProfile() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="p-4 bg-rose-500/15 border border-rose-500/30 rounded-2xl text-xs font-bold text-rose-700 dark:text-rose-300 flex items-start gap-2.5 shadow-lg"
+            className="p-4 bg-rose-500/15 border border-rose-500/30 rounded-2xl text-xs font-bold text-rose-900 flex items-start gap-2.5 shadow-sm"
           >
-            <AlertCircle className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
             <div className="flex-1">
               <p className="font-bold">Unable to save profile</p>
-              <p className="mt-0.5 text-rose-600 dark:text-rose-200 font-normal">{error}</p>
+              <p className="mt-0.5 text-rose-800 font-normal">{error}</p>
             </div>
           </motion.div>
         )}
@@ -339,25 +355,25 @@ export function EditProfile() {
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 shadow-xl p-6 sm:p-8 space-y-6 backdrop-blur-xl"
+        className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm p-6 sm:p-8 space-y-6 backdrop-blur-md"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+        <div className="flex items-center justify-between border-b border-black/[0.08] pb-4">
           <div>
-            <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white">Student Details</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Academic credentials & campus identity</p>
+            <h2 className="text-lg font-bold font-display text-neutral-950">Student Details</h2>
+            <p className="text-xs text-neutral-600 mt-0.5">Academic credentials & campus identity</p>
           </div>
-          <Badge variant="brand" size="xs">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
             Apex Institute ID: {user?.id?.slice(0, 8)}
-          </Badge>
+          </span>
         </div>
 
         <form onSubmit={handleProfileSubmit} className="space-y-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-2">
             <AvatarUpload currentUrl={avatarUrl} onUploaded={handleAvatarChange} />
             <div className="space-y-1 text-center sm:text-left flex-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">{fullName || 'Student Name'}</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{user?.email}</p>
-              <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium pt-1">
+              <h3 className="text-base font-bold text-neutral-950">{fullName || 'Student Name'}</h3>
+              <p className="text-xs text-neutral-600">{user?.email}</p>
+              <p className="text-xs text-neutral-800 font-medium pt-1">
                 {department} • {year}
               </p>
             </div>
@@ -400,42 +416,39 @@ export function EditProfile() {
             helperText={`${bio.length}/500 characters`}
           />
 
-          <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-white/10">
-            <Button
+          <div className="flex justify-end pt-2 border-t border-black/[0.08]">
+            <button
               type="submit"
-              variant="primary"
-              loading={saving}
-              className="gap-2 shadow-lg"
+              disabled={saving}
+              className="bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-6 py-2.5 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center gap-2 disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               Save Student Profile
-            </Button>
+            </button>
           </div>
         </form>
       </motion.div>
 
-      {/* Section 2: Skills I Can Teach (TEACH) with FIXED Add Skill button */}
+      {/* Section 2: Skills I Can Teach (TEACH) */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 shadow-xl p-6 sm:p-8 space-y-6 backdrop-blur-xl"
+        className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm p-6 sm:p-8 space-y-6 backdrop-blur-md"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-black/[0.08] gap-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white">Skills I Can Teach (Offered)</h2>
-              <Badge variant="indigo" size="xs">
+              <h2 className="text-lg font-bold font-display text-neutral-950">Skills I Can Teach (Offered)</h2>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
                 {offeredSkills.length} Listed
-              </Badge>
+              </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-neutral-600 mt-0.5">
               These appear in the campus skill discovery directory and AI peer recommendations
             </p>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
             onClick={() => {
               setSkillType('TEACH');
               setSelectedSkill(null);
@@ -443,23 +456,23 @@ export function EditProfile() {
               setSkillModalSuccess('');
               setAddSkillModalOpen(true);
             }}
-            className="gap-2 self-start sm:self-auto"
+            className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+            <Plus className="w-4 h-4 text-neutral-900" />
             <span>Open Skill Catalogue</span>
-          </Button>
+          </button>
         </div>
 
-        {/* PROMINENT INLINE QUICK-ADD SKILL BAR (CRITICAL USABILITY FIX) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-500/30 space-y-4 shadow-xs">
+        {/* PROMINENT INLINE QUICK-ADD SKILL BAR */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#ebe8e2]/80 border border-black/10 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 font-display">
+              <Sparkles className="w-4 h-4 text-neutral-900" />
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-950 font-display">
                 Quick-Add Skill To Teach
               </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Search directory or create custom skill</span>
+            <span className="text-[11px] text-neutral-600">Search directory or create custom skill</span>
           </div>
 
           {/* Inline Message */}
@@ -467,14 +480,14 @@ export function EditProfile() {
             <div
               className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
                 inlineTeachMsg.type === 'success'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-900 border border-emerald-500/30'
+                  : 'bg-rose-500/15 text-rose-900 border border-rose-500/30'
               }`}
             >
               {inlineTeachMsg.type === 'success' ? (
-                <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               )}
               <span>{inlineTeachMsg.text}</span>
             </div>
@@ -483,7 +496,7 @@ export function EditProfile() {
           {/* Form Controls & Always Visible Add Skill Button */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">
                 Select Skill to Teach
               </label>
               <SkillPicker
@@ -501,13 +514,13 @@ export function EditProfile() {
             </div>
 
             <div className="md:col-span-3">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">
                 Proficiency Level
               </label>
               <select
                 value={inlineTeachProf}
                 onChange={(e) => setInlineTeachProf(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-black/10 bg-[#dedad1]/80 text-sm text-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
               >
                 <option value="BEGINNER">Beginner (Foundations)</option>
                 <option value="INTERMEDIATE">Intermediate (Practical)</option>
@@ -516,18 +529,16 @@ export function EditProfile() {
             </div>
 
             <div className="md:col-span-4">
-              <Button
+              <button
                 type="button"
                 id="inline-add-teach-skill-btn"
-                variant="primary"
                 disabled={addingInlineTeach || !inlineTeachSkill}
-                loading={addingInlineTeach}
                 onClick={handleInlineTeachAdd}
-                className="w-full py-2.5 font-bold shadow-lg shadow-indigo-500/25 text-sm gap-2"
+                className="w-full py-2.5 font-bold bg-black text-white hover:bg-neutral-800 rounded-full text-xs shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 disabled:opacity-40"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Skill to Teach</span>
-              </Button>
+              </button>
             </div>
           </div>
 
@@ -539,7 +550,7 @@ export function EditProfile() {
                 placeholder="Optional: What can you help peers build? (e.g., state management, clean architecture, project reviews)..."
                 value={inlineTeachDesc}
                 onChange={(e) => setInlineTeachDesc(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900/90 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                className="w-full px-3.5 py-2 rounded-2xl border border-black/10 bg-[#dedad1]/80 text-xs text-neutral-950 placeholder:text-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
               />
             </div>
           )}
@@ -547,10 +558,10 @@ export function EditProfile() {
 
         {/* Render Listed Offered Skills */}
         {offeredSkills.length === 0 ? (
-          <div className="py-10 px-4 text-center rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-dashed border-slate-200 dark:border-white/15">
-            <GraduationCap className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto mb-2" />
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No teaching skills listed yet</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <div className="py-10 px-4 text-center rounded-2xl bg-[#ebe8e2]/60 border border-dashed border-black/15">
+            <GraduationCap className="w-10 h-10 text-neutral-400 mx-auto mb-2" />
+            <p className="text-sm font-bold text-neutral-800">No teaching skills listed yet</p>
+            <p className="text-xs text-neutral-600 mt-1 max-w-md mx-auto">
               Use the Quick-Add bar above or click Browse Skill Catalogue to list programming languages, design tools, or engineering subjects you can share.
             </p>
           </div>
@@ -559,7 +570,7 @@ export function EditProfile() {
             {offeredSkills.map((us) => (
               <div
                 key={us.id}
-                className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 hover:border-indigo-500/40 flex items-start justify-between gap-3 text-xs shadow-xs transition-all group"
+                className="p-4 rounded-2xl border border-black/10 bg-[#ebe8e2]/80 hover:border-black/20 flex items-start justify-between gap-3 text-xs shadow-xs transition-all group"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <SkillIcon
@@ -570,16 +581,16 @@ export function EditProfile() {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white text-sm truncate">{us.skill.name}</span>
-                      <Badge variant="indigo" size="xs">
+                      <span className="font-bold text-neutral-950 text-sm truncate">{us.skill.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/5 text-neutral-800 border border-black/10">
                         {us.proficiency}
-                      </Badge>
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
+                    <span className="text-[11px] text-neutral-600 font-medium block mt-0.5">
                       {us.skill.category?.name}
                     </span>
                     {us.description && (
-                      <p className="text-slate-700 dark:text-slate-300 mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-neutral-700 mt-1.5 line-clamp-2 leading-relaxed">
                         {us.description}
                       </p>
                     )}
@@ -589,7 +600,7 @@ export function EditProfile() {
                 <button
                   type="button"
                   onClick={() => handleRemoveSkill(us.id)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/15 transition-colors shrink-0"
+                  className="p-2 rounded-full text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
                   title="Remove skill"
                   aria-label={`Remove ${us.skill.name}`}
                 >
@@ -601,28 +612,26 @@ export function EditProfile() {
         )}
       </motion.div>
 
-      {/* Section 3: Skills I Want to Learn (LEARN) with FIXED Add Skill button */}
+      {/* Section 3: Skills I Want to Learn (LEARN) */}
       <motion.div
         initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10 shadow-xl p-6 sm:p-8 space-y-6 backdrop-blur-xl"
+        className="rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm p-6 sm:p-8 space-y-6 backdrop-blur-md"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-white/10 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-black/[0.08] gap-3">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white">Skills I Want to Learn (Wanted)</h2>
-              <Badge variant="violet" size="xs">
+              <h2 className="text-lg font-bold font-display text-neutral-950">Skills I Want to Learn (Wanted)</h2>
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
                 {wantedSkills.length} Listed
-              </Badge>
+              </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-neutral-600 mt-0.5">
               Used by our AI vectorizer to find suitable peers who can teach you
             </p>
           </div>
 
-          <Button
-            variant="secondary"
-            size="sm"
+          <button
             onClick={() => {
               setSkillType('LEARN');
               setSelectedSkill(null);
@@ -630,23 +639,23 @@ export function EditProfile() {
               setSkillModalSuccess('');
               setAddSkillModalOpen(true);
             }}
-            className="gap-2 self-start sm:self-auto"
+            className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4 text-violet-500 dark:text-violet-400" />
+            <Plus className="w-4 h-4 text-neutral-900" />
             <span>Open Skill Catalogue</span>
-          </Button>
+          </button>
         </div>
 
-        {/* PROMINENT INLINE QUICK-ADD SKILL BAR (CRITICAL USABILITY FIX) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-500/30 space-y-4 shadow-xs">
+        {/* PROMINENT INLINE QUICK-ADD SKILL BAR */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#ebe8e2]/80 border border-black/10 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 font-display">
+              <Sparkles className="w-4 h-4 text-neutral-900" />
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-950 font-display">
                 Quick-Add Skill To Learn
               </span>
             </div>
-            <span className="text-[11px] text-slate-500 dark:text-slate-400">Search technologies or concepts you want to study</span>
+            <span className="text-[11px] text-neutral-600">Search technologies or concepts you want to study</span>
           </div>
 
           {/* Inline Message */}
@@ -654,14 +663,14 @@ export function EditProfile() {
             <div
               className={`p-3 rounded-xl text-xs font-bold flex items-center gap-2 ${
                 inlineLearnMsg.type === 'success'
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
+                  ? 'bg-emerald-500/15 text-emerald-900 border border-emerald-500/30'
+                  : 'bg-rose-500/15 text-rose-900 border border-rose-500/30'
               }`}
             >
               {inlineLearnMsg.type === 'success' ? (
-                <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : (
-                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               )}
               <span>{inlineLearnMsg.text}</span>
             </div>
@@ -670,7 +679,7 @@ export function EditProfile() {
           {/* Form Controls & Always Visible Add Skill Button */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
             <div className="md:col-span-5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">
                 Select Skill to Learn
               </label>
               <SkillPicker
@@ -688,13 +697,13 @@ export function EditProfile() {
             </div>
 
             <div className="md:col-span-3">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">
+              <label className="text-xs font-semibold text-neutral-700 block mb-1">
                 Current Level
               </label>
               <select
                 value={inlineLearnProf}
                 onChange={(e) => setInlineLearnProf(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+                className="w-full px-3.5 py-2.5 rounded-2xl border border-black/10 bg-[#dedad1]/80 text-sm text-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
               >
                 <option value="BEGINNER">Beginner (Starting Out)</option>
                 <option value="INTERMEDIATE">Intermediate (Practicing)</option>
@@ -703,28 +712,26 @@ export function EditProfile() {
             </div>
 
             <div className="md:col-span-4">
-              <Button
+              <button
                 type="button"
                 id="inline-add-learn-skill-btn"
-                variant="accent"
                 disabled={addingInlineLearn || !inlineLearnSkill}
-                loading={addingInlineLearn}
                 onClick={handleInlineLearnAdd}
-                className="w-full py-2.5 font-bold shadow-lg shadow-violet-500/25 text-sm gap-2"
+                className="w-full py-2.5 font-bold bg-black text-white hover:bg-neutral-800 rounded-full text-xs shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center justify-center gap-2 disabled:opacity-40"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Skill to Learn</span>
-              </Button>
+              </button>
             </div>
           </div>
         </div>
 
         {/* Render Listed Wanted Skills */}
         {wantedSkills.length === 0 ? (
-          <div className="py-10 px-4 text-center rounded-2xl bg-slate-50 dark:bg-slate-950/40 border border-dashed border-slate-200 dark:border-white/15">
-            <BookOpen className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto mb-2" />
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">No learning goals listed yet</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <div className="py-10 px-4 text-center rounded-2xl bg-[#ebe8e2]/60 border border-dashed border-black/15">
+            <BookOpen className="w-10 h-10 text-neutral-400 mx-auto mb-2" />
+            <p className="text-sm font-bold text-neutral-800">No learning goals listed yet</p>
+            <p className="text-xs text-neutral-600 mt-1 max-w-md mx-auto">
               Add skills you want to learn so our AI engine can connect you with peers who teach those exact subjects.
             </p>
           </div>
@@ -733,7 +740,7 @@ export function EditProfile() {
             {wantedSkills.map((us) => (
               <div
                 key={us.id}
-                className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/80 dark:bg-slate-950/60 hover:border-violet-500/40 flex items-start justify-between gap-3 text-xs shadow-xs transition-all group"
+                className="p-4 rounded-2xl border border-black/10 bg-[#ebe8e2]/80 hover:border-black/20 flex items-start justify-between gap-3 text-xs shadow-xs transition-all group"
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <SkillIcon
@@ -744,12 +751,12 @@ export function EditProfile() {
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-slate-900 dark:text-white text-sm truncate">{us.skill.name}</span>
-                      <Badge variant="violet" size="xs">
+                      <span className="font-bold text-neutral-950 text-sm truncate">{us.skill.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/5 text-neutral-800 border border-black/10">
                         {us.proficiency}
-                      </Badge>
+                      </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block mt-0.5">
+                    <span className="text-[11px] text-neutral-600 font-medium block mt-0.5">
                       {us.skill.category?.name}
                     </span>
                   </div>
@@ -758,7 +765,7 @@ export function EditProfile() {
                 <button
                   type="button"
                   onClick={() => handleRemoveSkill(us.id)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/15 transition-colors shrink-0"
+                  className="p-2 rounded-full text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
                   title="Remove skill"
                   aria-label={`Remove ${us.skill.name}`}
                 >
@@ -784,9 +791,9 @@ export function EditProfile() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2"
+                className="p-3 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-xs font-bold text-emerald-900 flex items-center gap-2"
               >
-                <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{skillModalSuccess}</span>
               </motion.div>
             )}
@@ -796,9 +803,9 @@ export function EditProfile() {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="p-3 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-700 dark:text-rose-300 flex items-center gap-2"
+                className="p-3 bg-rose-500/15 border border-rose-500/30 rounded-xl text-xs text-rose-900 flex items-center gap-2"
               >
-                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>{skillModalError}</span>
               </motion.div>
             )}
@@ -806,7 +813,7 @@ export function EditProfile() {
 
           {/* Searchable Skill Picker */}
           <div>
-            <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1.5 uppercase tracking-wider">
+            <label className="text-xs font-bold text-neutral-700 block mb-1.5 uppercase tracking-wider">
               Select or Search Skill
             </label>
             <SkillPicker
@@ -827,7 +834,7 @@ export function EditProfile() {
             <motion.div
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-3.5 bg-slate-100 dark:bg-slate-800/90 rounded-2xl border border-slate-200 dark:border-white/10 flex items-center gap-3"
+              className="p-3.5 bg-[#ebe8e2]/80 rounded-2xl border border-black/10 flex items-center gap-3"
             >
               <SkillIcon
                 skillName={selectedSkill.name}
@@ -835,16 +842,16 @@ export function EditProfile() {
                 size="md"
               />
               <div className="flex-1 min-w-0">
-                <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
+                <span className="text-xs font-bold text-neutral-950 block truncate">
                   {selectedSkill.name}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[11px] text-neutral-600 block truncate">
                   {selectedSkill.categoryName || selectedSkill.category?.name}
                 </span>
               </div>
-              <Badge variant={skillType === 'TEACH' ? 'brand' : 'violet'} size="xs">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-black text-white">
                 Selected
-              </Badge>
+              </span>
             </motion.div>
           )}
 
@@ -873,39 +880,36 @@ export function EditProfile() {
             />
           )}
 
-          {/* Modal Action Buttons: Prominent, Visible, and Unclipped */}
-          <div className="pt-4 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+          {/* Modal Action Buttons */}
+          <div className="pt-4 border-t border-black/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3">
             <button
               type="button"
               disabled={addingSkill || !selectedSkill}
               onClick={(e) => handleAddSkillSubmit(e, true)}
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 disabled:opacity-40 transition-colors order-2 sm:order-1"
+              className="text-xs font-semibold text-neutral-900 hover:underline disabled:opacity-40 transition-colors order-2 sm:order-1 cursor-pointer"
             >
               + Add & Select Another Skill
             </button>
 
             <div className="flex items-center gap-2.5 w-full sm:w-auto order-1 sm:order-2">
-              <Button
-                variant="secondary"
-                size="md"
+              <button
+                type="button"
                 onClick={() => setAddSkillModalOpen(false)}
                 disabled={addingSkill}
-                className="flex-1 sm:flex-none"
+                className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
+                type="button"
                 id="modal-add-skill-submit-btn"
-                variant="primary"
-                size="md"
                 onClick={(e) => handleAddSkillSubmit(e, false)}
-                loading={addingSkill}
-                disabled={!selectedSkill}
-                className="flex-1 sm:flex-none shadow-lg gap-1.5"
+                disabled={!selectedSkill || addingSkill}
+                className="bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-5 py-2.5 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center gap-1.5 disabled:opacity-40"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Skill</span>
-              </Button>
+              </button>
             </div>
           </div>
         </div>

@@ -10,9 +10,9 @@ export function LoadingSpinner({ size = 'md', message = 'Loading...', fullPage =
   const spinner = (
     <div className="flex flex-col items-center justify-center gap-3">
       <div
-        className={`${sizes[size] || sizes.md} rounded-full border-brand-200 border-t-brand-600 animate-spin`}
+        className={`${sizes[size] || sizes.md} rounded-full border-black/15 border-t-black dark:border-white/20 dark:border-t-white animate-spin`}
       />
-      {message && <p className="text-sm font-medium text-slate-500">{message}</p>}
+      {message && <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{message}</p>}
     </div>
   );
 

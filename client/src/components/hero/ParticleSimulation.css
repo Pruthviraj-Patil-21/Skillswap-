@@ -1,0 +1,18 @@
+.particle-simulation {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.particle-simulation canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  pointer-events: auto;
+  animation: hero-object-appear 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  will-change: transform, opacity;
+}

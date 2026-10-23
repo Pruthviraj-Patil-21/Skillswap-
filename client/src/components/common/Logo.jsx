@@ -19,53 +19,14 @@ import { useTheme } from '../../context/ThemeContext.jsx';
  */
 export function LogoIcon({ size = 36, className = '' }) {
   return (
-    <svg
+    <img
+      src="/skillswap-logo.png"
+      alt="SkillSwap Logo"
       width={size}
       height={size}
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`shrink-0 transition-transform duration-200 group-hover:scale-105 ${className}`}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="ss-logo-grad-primary" x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#4F46E5" />
-          <stop offset="50%" stopColor="#6366F1" />
-          <stop offset="100%" stopColor="#8B5CF6" />
-        </linearGradient>
-        <linearGradient id="ss-logo-grad-accent" x1="10" y1="38" x2="38" y2="10" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#06B6D4" />
-          <stop offset="100%" stopColor="#6366F1" />
-        </linearGradient>
-      </defs>
-
-      {/* Teacher flow arc */}
-      <path
-        d="M13 14.5C13 10.3579 16.3579 7 20.5 7H31C36.5228 7 41 11.4772 41 17C41 21.611 37.8863 25.5 33.5 26.6V26.6C30.5 27.3 28 29.5 28 32.5V33"
-        stroke="url(#ss-logo-grad-primary)"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Learner reciprocal arc */}
-      <path
-        d="M35 33.5C35 37.6421 31.6421 41 27.5 41H17C11.4772 41 7 36.5228 7 31C7 26.389 10.1137 22.5 14.5 21.4V21.4C17.5 20.7 20 18.5 20 15.5V15"
-        stroke="url(#ss-logo-grad-accent)"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-
-      {/* Reciprocal intersection node */}
-      <circle cx="24" cy="24" r="3.2" fill="#4F46E5" />
-      <circle cx="24" cy="24" r="1.6" fill="#FFFFFF" />
-
-      {/* Subtle terminus accents */}
-      <circle cx="13" cy="14.5" r="2.2" fill="#8B5CF6" />
-      <circle cx="35" cy="33.5" r="2.2" fill="#06B6D4" />
-    </svg>
+      className={`shrink-0 rounded-full object-contain transition-transform duration-200 group-hover:scale-105 ${className}`}
+      style={{ width: `${size}px`, height: `${size}px` }}
+    />
   );
 }
 
@@ -113,11 +74,11 @@ export function Logo({
     <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
       {/* Icon Frame */}
       <div
-        className={`relative flex items-center justify-center rounded-xl transition-all duration-200 ${
+        className={`relative flex items-center justify-center rounded-full transition-all duration-200 ${
           isDark
             ? 'bg-slate-900/90 border border-slate-700/80 shadow-md shadow-indigo-950/40 group-hover:border-indigo-500/50'
-            : 'bg-white border border-slate-200/90 shadow-2xs group-hover:border-indigo-300'
-        } p-1.5`}
+            : 'bg-white border border-black/10 shadow-xs group-hover:border-black/20'
+        } p-0.5 overflow-hidden`}
       >
         <LogoIcon size={iconSizes[size] || 34} />
       </div>
@@ -153,8 +114,17 @@ export function Logo({
   );
 
   if (clickable && to) {
+    const handleClick = () => {
+      if (to === '/' || window.location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
     return (
-      <Link to={to} className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl">
+      <Link
+        to={to}
+        onClick={handleClick}
+        className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl cursor-pointer"
+      >
         {content}
       </Link>
     );

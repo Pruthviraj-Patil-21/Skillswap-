@@ -4,9 +4,11 @@
   "description": "SkillSwap Campus - Peer-to-peer student skill sharing platform",
   "private": true,
   "scripts": {
+    "dev": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
     "test": "npm --prefix server test && npm --prefix client test",
-    "build": "npm --prefix client run build"
+    "start": "npm --prefix server start"
   }
 }

@@ -169,7 +169,7 @@ export function PostCard({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-        className="bg-white dark:bg-[#0c1222]/90 rounded-3xl border border-slate-200 dark:border-slate-800/80 shadow-xs dark:shadow-glass backdrop-blur-xl hover:border-slate-300 dark:hover:border-slate-700/80 transition-all overflow-hidden text-slate-900 dark:text-slate-100"
+        className="bg-[#dedad1]/85 backdrop-blur-md hover:bg-[#dedad1]/95 rounded-[24px] border border-black/[0.06] shadow-xs transition-all overflow-hidden text-neutral-950"
       >
         {/* Post Header */}
         <div className="p-5 sm:p-6 pb-3">
@@ -184,10 +184,10 @@ export function PostCard({
                   <img
                     src={getMediaUrl(post.author.profile.avatarUrl)}
                     alt={post.author.fullName}
-                    className="w-11 h-11 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-800 group-hover:ring-brand-400 transition-all shadow-md"
+                    className="w-11 h-11 rounded-full object-cover ring-2 ring-black/10 group-hover:ring-black transition-all shadow-xs"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 text-white font-bold text-sm flex items-center justify-center ring-2 ring-slate-200 dark:ring-slate-800 group-hover:ring-brand-400 transition-all shadow-md">
+                  <div className="w-11 h-11 rounded-full bg-neutral-900 text-white font-bold text-sm flex items-center justify-center ring-2 ring-black/10 group-hover:ring-black transition-all shadow-xs">
                     {authorInitials}
                   </div>
                 )}
@@ -197,18 +197,18 @@ export function PostCard({
                 <div className="flex items-center gap-2 flex-wrap">
                   <Link
                     to={`/student/profile/${post.author?.id || post.authorId}`}
-                    className="font-bold text-slate-900 dark:text-white text-sm hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                    className="font-bold text-neutral-950 text-sm hover:text-neutral-700 transition-colors"
                   >
                     {post.author?.fullName || 'Campus Peer'}
                   </Link>
                   {post.author?.profile?.department && (
-                    <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-neutral-800 bg-white/90 border border-black/5 px-2.5 py-0.5 rounded-full shadow-2xs">
                       {post.author.profile.department}
                       {post.author.profile.year ? ` • Year ${post.author.profile.year}` : ''}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-neutral-500 mt-0.5 font-medium">
                   {formatRelativeTime(post.createdAt)}
                 </p>
               </div>
@@ -217,10 +217,10 @@ export function PostCard({
             {/* Right side: Category badge & menu */}
             <div className="flex items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border ${categoryObj.color}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/90 border border-black/5 shadow-2xs text-neutral-900"
               >
-                <CategoryIcon className="w-3.5 h-3.5" />
-                {categoryObj.label}
+                <CategoryIcon className="w-3.5 h-3.5 text-blue-600" />
+                <span>{categoryObj.label}</span>
               </span>
 
               {isAuthor && (
@@ -228,19 +228,19 @@ export function PostCard({
                   <button
                     type="button"
                     onClick={() => setShowMenu(!showMenu)}
-                    className="p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                    className="p-1.5 rounded-full text-neutral-500 hover:text-black hover:bg-black/5 transition-colors"
                     aria-label="Post options"
                   >
                     <MoreVertical className="w-4 h-4" />
                   </button>
 
                   {showMenu && (
-                    <div className="absolute right-0 top-full mt-1 w-36 bg-white dark:bg-[#080d1a] rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 p-1.5 z-20 animate-fade-in">
+                    <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-2xl shadow-xl border border-black/10 p-1.5 z-20 animate-fade-in">
                       <button
                         type="button"
                         onClick={handleDeletePost}
                         disabled={isDeleting}
-                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors text-left"
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors text-left"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>{isDeleting ? 'Deleting...' : 'Delete Post'}</span>
@@ -253,12 +253,12 @@ export function PostCard({
           </div>
 
           {/* Post Title */}
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mt-3.5 tracking-tight leading-snug">
+          <h3 className="text-base sm:text-lg font-bold text-neutral-950 mt-3.5 tracking-tight leading-snug">
             {post.title}
           </h3>
 
           {/* Post Description */}
-          <div className="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div className="mt-2 text-sm text-neutral-700 leading-relaxed font-medium">
             <p className="whitespace-pre-line">
               {isLongDescription && !expandedText
                 ? `${post.description.slice(0, 280)}...`
@@ -268,7 +268,7 @@ export function PostCard({
               <button
                 type="button"
                 onClick={() => setExpandedText(!expandedText)}
-                className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 mt-1"
+                className="text-xs font-semibold text-neutral-900 hover:underline mt-1 cursor-pointer"
               >
                 {expandedText ? 'Show less' : 'Read full story'}
               </button>
@@ -286,9 +286,9 @@ export function PostCard({
                     key={item.id || skillId}
                     type="button"
                     onClick={() => onSkillClick && onSkillClick(skillId)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-brand-50 dark:hover:bg-brand-500/10 border border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-500/30 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-300 transition-all shadow-xs group"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ebe8e2]/80 backdrop-blur-sm hover:bg-white border border-black/5 hover:border-black/20 text-xs font-semibold text-neutral-900 transition-all shadow-2xs group"
                   >
-                    <SkillIcon skillName={skillName} className="w-3.5 h-3.5 text-slate-500 group-hover:text-brand-500" />
+                    <SkillIcon skillName={skillName} className="w-3.5 h-3.5 text-neutral-500 group-hover:text-black" />
                     <span>{skillName}</span>
                   </button>
                 );
@@ -301,7 +301,7 @@ export function PostCard({
         {post.mediaUrls && post.mediaUrls.length > 0 && (
           <div className="px-5 sm:px-6 py-2">
             <div
-              className={`grid gap-2.5 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#080d1a] ${
+              className={`grid gap-2.5 rounded-2xl overflow-hidden border border-black/[0.08] bg-[#ebe8e2]/50 ${
                 post.mediaUrls.length === 1
                   ? 'grid-cols-1'
                   : post.mediaUrls.length === 2
@@ -351,7 +351,7 @@ export function PostCard({
                         </>
                       ) : (
                         <>
-                          <ImageIcon className="w-3 h-3 text-brand-400" />
+                          <ImageIcon className="w-3 h-3 text-blue-400" />
                           <span>Photo</span>
                         </>
                       )}
@@ -364,17 +364,17 @@ export function PostCard({
         )}
 
         {/* Post Footer Actions */}
-        <div className="px-5 sm:px-6 py-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mt-2 bg-slate-50/60 dark:bg-[#080d1a]/50">
-          <div className="flex items-center gap-4">
+        <div className="px-5 sm:px-6 py-3 border-t border-black/10 flex items-center justify-between text-xs text-neutral-600 mt-2 bg-[#ebe8e2]/50 backdrop-blur-sm">
+          <div className="flex items-center gap-3">
             {/* Like button with spring micro-interaction */}
             <motion.button
               whileTap={{ scale: 0.88 }}
               type="button"
               onClick={handleToggleLike}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition-all border shadow-2xs ${
                 isLiked
-                  ? 'text-rose-500 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'text-rose-600 bg-rose-50 border-rose-200'
+                  : 'text-neutral-800 bg-white/90 border-black/5 hover:bg-white'
               }`}
             >
               <Heart className={`w-4 h-4 transition-colors ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -385,10 +385,10 @@ export function PostCard({
             <button
               type="button"
               onClick={handleToggleComments}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition-all border shadow-2xs ${
                 showComments
-                  ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/15 border border-brand-200 dark:border-brand-500/30'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'text-black bg-white border-black/20 font-bold'
+                  : 'text-neutral-800 bg-white/90 border-black/5 hover:bg-white'
               }`}
             >
               <MessageCircle className="w-4 h-4" />
@@ -400,12 +400,12 @@ export function PostCard({
           <button
             type="button"
             onClick={handleCopyLink}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-neutral-800 bg-white/90 hover:bg-white border border-black/5 transition-colors shadow-2xs font-semibold"
           >
             {copiedLink ? (
               <>
-                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Copied!</span>
+                <Check className="w-4 h-4 text-emerald-600" />
+                <span className="text-emerald-600 font-semibold">Copied!</span>
               </>
             ) : (
               <>
@@ -423,7 +423,7 @@ export function PostCard({
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#080d1a] overflow-hidden"
+              className="border-t border-black/10 bg-[#ebe8e2]/60 backdrop-blur-sm overflow-hidden"
             >
               <div className="p-5 space-y-4">
                 {/* Comment Input */}
@@ -433,12 +433,12 @@ export function PostCard({
                     value={newComment}
                     onChange={(e) => setNewComment(e.target.value)}
                     placeholder="Congratulate or ask about their project..."
-                    className="flex-1 px-4 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/90 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                    className="flex-1 px-4 py-2 text-xs sm:text-sm rounded-full border border-black/10 bg-white text-neutral-950 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-black/10"
                   />
                   <button
                     type="submit"
                     disabled={!newComment.trim() || submittingComment}
-                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs flex items-center gap-1.5 disabled:opacity-50 transition-colors shadow-xs"
+                    className="px-5 py-2 rounded-full bg-black hover:bg-neutral-800 text-white font-semibold text-xs flex items-center gap-1.5 disabled:opacity-50 transition-colors shadow-xs cursor-pointer"
                   >
                     {submittingComment ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -451,12 +451,12 @@ export function PostCard({
 
                 {/* Comments List */}
                 {loadingComments ? (
-                  <div className="py-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-500" />
+                  <div className="py-4 text-center text-xs text-neutral-500 flex items-center justify-center gap-2">
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-neutral-800" />
                     <span>Loading comments...</span>
                   </div>
                 ) : comments.length === 0 ? (
-                  <p className="text-center text-xs text-slate-400 py-3">
+                  <p className="text-center text-xs text-neutral-500 py-3 font-medium">
                     No comments yet. Be the first to applaud this milestone!
                   </p>
                 ) : (
@@ -466,22 +466,22 @@ export function PostCard({
                       return (
                         <div
                           key={comment.id}
-                          className="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 text-xs shadow-2xs"
+                          className="flex items-start justify-between gap-2.5 p-3.5 rounded-2xl bg-white/90 border border-black/5 text-xs shadow-2xs"
                         >
                           <div className="flex items-start gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-neutral-900 text-white font-bold text-xs flex items-center justify-center shrink-0">
                               {comment.author?.fullName?.charAt(0) || 'U'}
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-slate-900 dark:text-white">
+                                <span className="font-bold text-neutral-950">
                                   {comment.author?.fullName || 'Peer'}
                                 </span>
-                                <span className="text-[10px] text-slate-400">
+                                <span className="text-[10px] text-neutral-500 font-medium">
                                   {formatRelativeTime(comment.createdAt)}
                                 </span>
                               </div>
-                              <p className="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                              <p className="text-neutral-700 mt-0.5 leading-relaxed font-medium">
                                 {comment.content}
                               </p>
                             </div>
@@ -491,10 +491,10 @@ export function PostCard({
                             <button
                               type="button"
                               onClick={() => handleDeleteComment(comment.id)}
-                              className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                              className="text-neutral-400 hover:text-rose-600 p-1 rounded-full transition-colors cursor-pointer"
                               title="Delete comment"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>

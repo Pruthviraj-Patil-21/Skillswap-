@@ -32,6 +32,7 @@ describe('Real-Time Private Messaging & Socket.IO Tests', () => {
       cors: { origin: '*' },
     });
     setupSocket(ioServer);
+    app.set('io', ioServer);
 
     await new Promise((resolve) => {
       httpServer.listen(0, () => {
@@ -544,6 +545,183 @@ describe('Real-Time Private Messaging & Socket.IO Tests', () => {
         .set('Authorization', `Bearer ${studentToken}`);
       expect(getSess.status).toBe(200);
       expect(getSess.body.data.status).toBe('CONFIRMED');
+    });
+  });
+
+  // ============================================================================
+  // 7. REST API Real-Time Broadcast Integration
+  // ============================================================================
+  describe('REST API to Socket.IO Real-Time Synchronization', () => {
+    it('REST message creation broadcasts new_message event to conversation room', async () => {
+      const socketPriya = createAuthenticatedSocket(priyaToken);
+      await new Promise((r) => socketPriya.on('connect', r));
+
+      await new Promise((resolve) => {
+        socketPriya.emit('join_conversation', { conversationId: acceptedConvId }, resolve);
+      });
+
+      const uniqueContent = `REST-to-socket sync test ${Date.now()}`;
+
+      const priyaBroadcastPromise = new Promise((resolve) => {
+        socketPriya.once('new_message', (msg) => resolve(msg));
+      });
+
+      // Aarav sends message via REST API
+      const restRes = await request(app)
+        .post(`/api/chat/conversations/${acceptedConvId}/messages`)
+        .set('Authorization', `Bearer ${studentToken}`)
+        .send({ content: uniqueContent });
+
+      expect(restRes.status).toBe(201);
+
+      // Priya should receive live socket broadcast
+      const broadcastMsg = await priyaBroadcastPromise;
+      expect(broadcastMsg.content).toBe(uniqueContent);
+      expect(broadcastMsg.conversationId).toBe(acceptedConvId);
+      expect(broadcastMsg.senderId).toBe(aaravId);
+
+      socketPriya.close();
+    });
+  });
+
+  // ============================================================================
+  // 8. WebRTC Audio & Video Calling Signaling Flow
+  // ============================================================================
+  describe('WebRTC Audio & Video Calling Signaling', () => {
+    let socketAarav;
+    let socketPriya;
+    let socketRohit;
+
+    beforeAll(async () => {
+      socketAarav = createAuthenticatedSocket(aaravToken);
+      socketPriya = createAuthenticatedSocket(priyaToken);
+      socketRohit = createAuthenticatedSocket(rohitToken);
+
+      await Promise.all([
+        new Promise((r) => socketAarav.on('connect', r)),
+        new Promise((r) => socketPriya.on('connect', r)),
+        new Promise((r) => socketRohit.on('connect', r)),
+      ]);
+    });
+
+    afterAll(() => {
+      if (socketAarav) socketAarav.close();
+      if (socketPriya) socketPriya.close();
+      if (socketRohit) socketRohit.close();
+    });
+
+    it('Aarav initiates call -> Priya receives call:incoming event', async () => {
+      const mockOffer = { type: 'offer', sdp: 'v=0\r\no=mockOffer 123456' };
+
+      const incomingPromise = new Promise((resolve) => {
+        socketPriya.once('call:incoming', (callData) => resolve(callData));
+      });
+
+      const initiateRes = await new Promise((resolve) => {
+        socketAarav.emit(
+          'call:initiate',
+          {
+            conversationId: acceptedConvId,
+            toUserId: priyaId,
+            isVideo: true,
+            offer: mockOffer,
+          },
+          resolve
+        );
+      });
+
+      expect(initiateRes.success).toBe(true);
+      expect(initiateRes.callId).toBeDefined();
+
+      const incomingData = await incomingPromise;
+      expect(incomingData.callerId).toBe(aaravId);
+      expect(incomingData.callerName).toContain('Aarav');
+      expect(incomingData.isVideo).toBe(true);
+      expect(incomingData.offer).toEqual(mockOffer);
+      expect(incomingData.conversationId).toBe(acceptedConvId);
+    });
+
+    it('Priya answers call -> Aarav receives call:answered event', async () => {
+      const mockAnswer = { type: 'answer', sdp: 'v=0\r\no=mockAnswer 654321' };
+
+      const answeredPromise = new Promise((resolve) => {
+        socketAarav.once('call:answered', (data) => resolve(data));
+      });
+
+      socketPriya.emit('call:answer', {
+        conversationId: acceptedConvId,
+        toUserId: aaravId,
+        answer: mockAnswer,
+      });
+
+      const answerData = await answeredPromise;
+      expect(answerData.fromUserId).toBe(priyaId);
+      expect(answerData.answer).toEqual(mockAnswer);
+    });
+
+    it('ICE candidates are exchanged between participants', async () => {
+      const mockCandidate = { candidate: 'candidate:1 1 UDP 2130706431 10.39.124.48 5000 typ host', sdpMid: '0', sdpMLineIndex: 0 };
+
+      const icePromise = new Promise((resolve) => {
+        socketAarav.once('call:ice_candidate', (data) => resolve(data));
+      });
+
+      socketPriya.emit('call:ice_candidate', {
+        conversationId: acceptedConvId,
+        toUserId: aaravId,
+        candidate: mockCandidate,
+      });
+
+      const iceData = await icePromise;
+      expect(iceData.fromUserId).toBe(priyaId);
+      expect(iceData.candidate).toEqual(mockCandidate);
+    });
+
+    it('Ending call emits call:ended to peer', async () => {
+      const endedPromise = new Promise((resolve) => {
+        socketPriya.once('call:ended', (data) => resolve(data));
+      });
+
+      socketAarav.emit('call:end', {
+        conversationId: acceptedConvId,
+        toUserId: priyaId,
+      });
+
+      const endedData = await endedPromise;
+      expect(endedData.fromUserId).toBe(aaravId);
+    });
+
+    it('Declining call emits call:declined with reason', async () => {
+      const declinedPromise = new Promise((resolve) => {
+        socketAarav.once('call:declined', (data) => resolve(data));
+      });
+
+      socketPriya.emit('call:decline', {
+        conversationId: acceptedConvId,
+        toUserId: aaravId,
+        reason: 'In class right now',
+      });
+
+      const declinedData = await declinedPromise;
+      expect(declinedData.fromUserId).toBe(priyaId);
+      expect(declinedData.reason).toBe('In class right now');
+    });
+
+    it('Non-participant (Rohit) cannot initiate call in Aarav & Priya conversation', async () => {
+      const callRes = await new Promise((resolve) => {
+        socketRohit.emit(
+          'call:initiate',
+          {
+            conversationId: acceptedConvId,
+            toUserId: priyaId,
+            isVideo: true,
+          },
+          resolve
+        );
+      });
+
+      expect(callRes.success).toBe(false);
+      expect(callRes.error).toContain('Unauthorized');
     });
   });
 });

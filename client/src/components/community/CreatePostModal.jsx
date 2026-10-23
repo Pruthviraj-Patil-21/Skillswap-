@@ -230,7 +230,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
         transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-        className="relative w-full max-w-2xl bg-white dark:bg-[#0c1222] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-6 text-slate-900 dark:text-slate-100 flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-2xl bg-[#ebe8e2] rounded-[28px] sm:rounded-[36px] shadow-2xl border border-black/10 overflow-hidden my-6 text-neutral-950 flex flex-col max-h-[92vh]"
       >
         {/* Hidden File Inputs */}
         <input
@@ -259,30 +259,30 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
         />
 
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-[#080d1a]/80 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-black/10 bg-[#dedad1] shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 border border-brand-400/30">
-              <Trophy className="w-5 h-5 text-amber-300" />
+            <div className="w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white shadow-xs">
+              <Trophy className="w-5 h-5 text-amber-400" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h3 className="text-base font-bold text-neutral-950 tracking-tight flex items-center gap-2">
                 Share Campus Achievement
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 border border-brand-500/30">
+                <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-black text-white font-semibold">
                   Apex Community
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Showcase your projects, hackathons, and certifications</p>
+              <p className="text-xs text-neutral-600 font-medium">Showcase your projects, hackathons, and certifications</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Tab Toggle */}
-            <div className="flex bg-slate-200/80 dark:bg-slate-900/90 border border-slate-300 dark:border-slate-800 p-1 rounded-xl text-xs font-semibold">
+            <div className="flex bg-[#ebe8e2] border border-black/10 p-1 rounded-full text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab('compose')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${
-                  activeTab === 'compose' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full transition-all ${
+                  activeTab === 'compose' ? 'bg-black text-white shadow-xs' : 'text-neutral-700 hover:text-black'
                 }`}
               >
                 <PenSquare className="w-3.5 h-3.5" />
@@ -291,8 +291,8 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
               <button
                 type="button"
                 onClick={() => setActiveTab('preview')}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${
-                  activeTab === 'preview' ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                className={`flex items-center gap-1.5 px-3.5 py-1 rounded-full transition-all ${
+                  activeTab === 'preview' ? 'bg-black text-white shadow-xs' : 'text-neutral-700 hover:text-black'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -302,7 +302,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors ml-1"
+              className="p-1.5 rounded-full text-neutral-500 hover:text-black hover:bg-black/5 transition-colors ml-1 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -310,21 +310,21 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
         </div>
 
         {error && (
-          <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs flex items-center gap-2.5 shrink-0">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 dark:text-rose-400" />
+          <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 text-xs flex items-center gap-2.5 shrink-0">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Tab Content: Compose */}
         {activeTab === 'compose' ? (
-          <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1">
+          <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1 text-left">
             {/* Category Selector */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-2">
                 Achievement Category
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {ACHIEVEMENT_CATEGORIES.map((cat) => {
                   const Icon = cat.icon;
                   const isSelected = category === cat.value;
@@ -333,10 +333,10 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                       key={cat.value}
                       type="button"
                       onClick={() => setCategory(cat.value)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
                         isSelected
-                          ? `${cat.color} ring-2 ring-brand-500/40 shadow-sm font-bold scale-102`
-                          : 'bg-slate-100 dark:bg-slate-900/60 text-slate-700 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-200'
+                          ? 'bg-black text-white border-black shadow-xs font-bold'
+                          : 'bg-[#dedad1] text-neutral-800 border-black/10 hover:bg-[#d8d3c9] hover:text-black'
                       }`}
                     >
                       <Icon className="w-3.5 h-3.5" />
@@ -350,10 +350,10 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
             {/* Title */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                <label className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
                   Achievement Title <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">{title.length}/200</span>
+                <span className="text-[11px] text-neutral-500">{title.length}/200</span>
               </div>
               <input
                 type="text"
@@ -361,7 +361,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={200}
                 placeholder="e.g. Won 1st Place at Smart Campus AI Hackathon 2026"
-                className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 transition-all"
+                className="w-full px-4 py-2.5 rounded-2xl border border-black/10 bg-[#dedad1]/60 focus:bg-[#dedad1] focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-black text-sm font-medium text-neutral-950 placeholder-neutral-500 transition-all"
                 required
               />
             </div>
@@ -369,10 +369,10 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
             {/* Description */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                <label className="text-xs font-bold text-neutral-800 uppercase tracking-wider">
                   Description & Key Takeaways <span className="text-rose-500">*</span>
                 </label>
-                <span className="text-[11px] text-slate-400 dark:text-slate-500">{description.length}/5000</span>
+                <span className="text-[11px] text-neutral-500">{description.length}/5000</span>
               </div>
               <textarea
                 value={description}
@@ -380,14 +380,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                 maxLength={5000}
                 rows={4}
                 placeholder="Share the story behind this accomplishment. What tools did you use, what hurdles did you overcome, and what advice would you share with your peers?"
-                className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 text-sm text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 leading-relaxed resize-none transition-all"
+                className="w-full px-4 py-3 rounded-2xl border border-black/10 bg-[#dedad1]/60 focus:bg-[#dedad1] focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-black text-sm text-neutral-900 placeholder-neutral-500 leading-relaxed resize-none transition-all"
                 required
               />
             </div>
 
             {/* Skill Tags with SkillPicker */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-1.5">
                 Tag Relevant Technologies & Skills
               </label>
               <SkillPicker
@@ -404,12 +404,12 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
             <div className="space-y-3 pt-1">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
+                  <label className="text-xs font-bold text-neutral-800 uppercase tracking-wider block">
                     Media Attachments (Photos & Videos)
                   </label>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">Add up to 4 photos or video recordings (up to 15MB each)</p>
+                  <p className="text-[11px] text-neutral-600">Add up to 4 photos or video recordings (up to 15MB each)</p>
                 </div>
-                <span className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 bg-brand-500/10 px-2.5 py-1 rounded-xl border border-brand-500/20">
+                <span className="text-xs font-mono font-semibold text-neutral-900 bg-black/5 px-2.5 py-1 rounded-full border border-black/10">
                   {mediaFiles.length} / 4 attached
                 </span>
               </div>
@@ -420,14 +420,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                   type="button"
                   onClick={() => photoInputRef.current?.click()}
                   disabled={mediaFiles.length >= 4}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-brand-500/50 text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-white transition-all group disabled:opacity-50 disabled:pointer-events-none"
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#dedad1]/80 hover:bg-[#dedad1] border border-black/10 hover:border-black/30 text-neutral-900 transition-all group disabled:opacity-50 disabled:pointer-events-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-brand-500/15 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 group-hover:scale-110 flex items-center justify-center transition-transform">
+                  <div className="w-7 h-7 rounded-full bg-black/5 text-neutral-900 group-hover:scale-110 flex items-center justify-center transition-transform">
                     <ImageIcon className="w-4 h-4" />
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold">Add Photo</div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">JPG, PNG, WebP, GIF</div>
+                    <div className="text-[10px] text-neutral-600">JPG, PNG, WebP, GIF</div>
                   </div>
                 </button>
 
@@ -435,14 +435,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
                   disabled={mediaFiles.length >= 4}
-                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-100/90 dark:bg-slate-900/80 hover:bg-slate-200/80 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-white transition-all group disabled:opacity-50 disabled:pointer-events-none"
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-[#dedad1]/80 hover:bg-[#dedad1] border border-black/10 hover:border-black/30 text-neutral-900 transition-all group disabled:opacity-50 disabled:pointer-events-none"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 flex items-center justify-center transition-transform">
+                  <div className="w-7 h-7 rounded-full bg-black/5 text-neutral-900 group-hover:scale-110 flex items-center justify-center transition-transform">
                     <Video className="w-4 h-4" />
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold">Add Video</div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400">MP4, WebM (up to 15MB)</div>
+                    <div className="text-[10px] text-neutral-600">MP4, WebM (up to 15MB)</div>
                   </div>
                 </button>
               </div>
@@ -450,30 +450,30 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
               {/* Upload Dropzone */}
               <div
                 onClick={() => dropzoneInputRef.current?.click()}
-                className="border-2 border-dashed border-slate-300 dark:border-slate-800 hover:border-brand-500/50 bg-slate-50/60 dark:bg-[#080d1a]/60 hover:bg-brand-500/5 rounded-2xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group"
+                className="border-2 border-dashed border-black/15 hover:border-black/40 bg-[#dedad1]/50 hover:bg-[#dedad1]/80 rounded-2xl p-4 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group"
               >
-                <div className="w-10 h-10 rounded-2xl bg-slate-200/80 dark:bg-slate-800/80 group-hover:bg-brand-500/20 text-slate-500 dark:text-slate-400 group-hover:text-brand-500 dark:group-hover:text-brand-400 flex items-center justify-center transition-colors">
+                <div className="w-10 h-10 rounded-full bg-black/5 group-hover:bg-black/10 text-neutral-700 flex items-center justify-center transition-colors">
                   <UploadCloud className="w-5 h-5" />
                 </div>
-                <div className="text-xs text-slate-600 dark:text-slate-300">
-                  <span className="font-semibold text-brand-600 dark:text-brand-400 hover:underline">Click to browse files</span> or drag media here
+                <div className="text-xs text-neutral-800">
+                  <span className="font-semibold underline">Click to browse files</span> or drag media here
                 </div>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">Supports images & full HD video clips</p>
+                <p className="text-[11px] text-neutral-500">Supports images & full HD video clips</p>
               </div>
 
               {/* Upload Progress Bar */}
               {uploadingMedia && (
-                <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-brand-500/30 space-y-2 animate-pulse">
+                <div className="p-3.5 rounded-2xl bg-[#dedad1] border border-black/10 space-y-2 animate-pulse">
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-brand-600 dark:text-brand-300 flex items-center gap-2">
+                    <span className="text-neutral-900 flex items-center gap-2">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       Uploading media attachments to campus server...
                     </span>
-                    <span className="text-brand-600 dark:text-brand-400">{uploadProgress}%</span>
+                    <span className="text-neutral-900">{uploadProgress}%</span>
                   </div>
-                  <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-black/10 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-brand-500 to-indigo-500 rounded-full transition-all duration-300"
+                      className="h-full bg-black rounded-full transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -486,7 +486,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                   {mediaPreviews.map((item, idx) => (
                     <div
                       key={idx}
-                      className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-[#080d1a] aspect-video flex flex-col justify-between shadow-lg"
+                      className="relative group rounded-2xl overflow-hidden border border-black/10 bg-[#dedad1] aspect-video flex flex-col justify-between shadow-xs"
                     >
                       {item.isVideo ? (
                         <video
@@ -504,15 +504,15 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                       )}
 
                       {/* Header Badge */}
-                      <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-md text-[10px] font-semibold text-white pointer-events-none border border-white/10">
+                      <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/80 backdrop-blur-md text-[10px] font-semibold text-white pointer-events-none">
                         {item.isVideo ? (
                           <>
-                            <Film className="w-3 h-3 text-indigo-400" />
+                            <Film className="w-3 h-3 text-white" />
                             <span>Video ({formatFileSize(item.size)})</span>
                           </>
                         ) : (
                           <>
-                            <ImageIcon className="w-3 h-3 text-brand-400" />
+                            <ImageIcon className="w-3 h-3 text-white" />
                             <span>Photo ({formatFileSize(item.size)})</span>
                           </>
                         )}
@@ -522,7 +522,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                       <button
                         type="button"
                         onClick={() => removeMedia(idx)}
-                        className="absolute top-2 right-2 p-1.5 rounded-xl bg-black/70 backdrop-blur-md text-slate-300 hover:text-white hover:bg-rose-600 transition-colors border border-white/10"
+                        className="absolute top-2 right-2 p-1.5 rounded-full bg-black/80 backdrop-blur-md text-white hover:bg-rose-600 transition-colors cursor-pointer"
                         title="Remove attachment"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -534,14 +534,19 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-3 shrink-0">
-              <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>
+            <div className="pt-4 border-t border-black/10 flex items-center justify-end gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={submitting}
+                className="px-5 py-2.5 rounded-full border border-black/20 text-neutral-800 hover:bg-black/5 text-xs font-semibold transition-all disabled:opacity-50"
+              >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 type="submit"
                 disabled={submitting || uploadingMedia}
-                className="gap-2 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white rounded-xl shadow-lg shadow-brand-500/25 px-6 font-semibold"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold shadow-xs hover:shadow-md transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submitting || uploadingMedia ? (
                   <>
@@ -554,33 +559,33 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
                     <span>Publish Achievement</span>
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           </form>
         ) : (
           /* Tab Content: Preview */
-          <div className="p-6 space-y-4 overflow-y-auto flex-1">
-            <div className="bg-slate-50 dark:bg-[#080d1a] rounded-2xl p-5 border border-slate-200 dark:border-slate-800">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1 text-left">
+            <div className="bg-[#dedad1] rounded-2xl p-5 border border-black/10">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-md">
+                <div className="w-10 h-10 rounded-full bg-black text-white font-bold flex items-center justify-center text-sm shadow-xs">
                   {authorProfile?.fullName?.charAt(0) || 'U'}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{authorProfile?.fullName || 'Your Student Name'}</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Just now • Campus Community</p>
+                  <h4 className="text-sm font-bold text-neutral-950">{authorProfile?.fullName || 'Your Student Name'}</h4>
+                  <p className="text-xs text-neutral-600">Just now • Campus Community</p>
                 </div>
                 <div className="ml-auto">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${selectedCategoryObj.color}`}>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white border border-black/10 text-neutral-900">
                     <CategoryIcon className="w-3.5 h-3.5" />
                     {selectedCategoryObj.label}
                   </span>
                 </div>
               </div>
 
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
+              <h3 className="text-lg font-bold text-neutral-950 mb-2">
                 {title || 'Achievement Title Preview'}
               </h3>
-              <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed mb-4">
+              <p className="text-sm text-neutral-800 whitespace-pre-line leading-relaxed mb-4">
                 {description || 'Your description will appear here...'}
               </p>
 
@@ -588,8 +593,8 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
               {selectedSkills.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {selectedSkills.map((s) => (
-                    <span key={s.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">
-                      <SkillIcon skillName={s.name} className="w-3.5 h-3.5 text-brand-500 dark:text-brand-400" />
+                    <span key={s.id} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ebe8e2] border border-black/10 text-xs font-medium text-neutral-900">
+                      <SkillIcon skillName={s.name} className="w-3.5 h-3.5 text-neutral-700" />
                       {s.name}
                     </span>
                   ))}
@@ -598,9 +603,9 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
 
               {/* Media preview */}
               {mediaPreviews.length > 0 && (
-                <div className={`grid gap-2 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 ${mediaPreviews.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                <div className={`grid gap-2 rounded-2xl overflow-hidden border border-black/10 ${mediaPreviews.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
                   {mediaPreviews.map((item, i) => (
-                    <div key={i} className="relative aspect-video bg-black/10 dark:bg-black/40">
+                    <div key={i} className="relative aspect-video bg-black/10">
                       {item.isVideo ? (
                         <video src={item.url} controls className="w-full h-full object-cover" />
                       ) : (
@@ -613,13 +618,13 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated, authorProfile,
             </div>
 
             <div className="flex justify-end pt-2">
-              <Button
+              <button
                 type="button"
                 onClick={() => setActiveTab('compose')}
-                className="bg-brand-600 hover:bg-brand-500 text-white rounded-xl"
+                className="px-5 py-2.5 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold transition-all cursor-pointer"
               >
                 Back to Editing
-              </Button>
+              </button>
             </div>
           </div>
         )}

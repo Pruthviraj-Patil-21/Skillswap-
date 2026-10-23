@@ -96,7 +96,12 @@ model User {
   verificationStatus VerificationStatus @default(PENDING)
   verificationNotes  String?
   collegeId          String?
+  collegeName        String?
   studentIdCardUrl   String?
+  isEmailVerified    Boolean            @default(true)
+  verificationSubmittedAt DateTime?
+  verificationReviewedAt  DateTime?
+  verificationReviewedById String?
   isSuspended        Boolean            @default(false)
   suspensionReason   String?
   lastLoginAt        DateTime?

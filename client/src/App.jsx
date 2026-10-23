@@ -28,6 +28,7 @@ import { BlockedUsers } from './pages/student/BlockedUsers.jsx';
 import { SendRequest } from './pages/student/SendRequest.jsx';
 import { CommunityFeed } from './pages/student/CommunityFeed.jsx';
 
+// Admin pages
 import { AdminOverview } from './pages/admin/AdminOverview.jsx';
 import { StudentManagement } from './pages/admin/StudentManagement.jsx';
 import { VerificationQueue } from './pages/admin/VerificationQueue.jsx';
@@ -75,20 +76,15 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               {/* Public website */}
-              <Route
-                path="/"
-                element={
-                  <PublicLayout>
-                    <Landing />
-                  </PublicLayout>
-                }
-              />
+              <Route path="/" element={<Landing />} />
               <Route
                 path="/discover"
                 element={
                   <PublicLayout>
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                      <DiscoverSkills />
+                    <div className="w-full bg-[#0d1017] py-4 sm:py-6 px-2 sm:px-4 lg:px-6 min-h-[calc(100vh-80px)]">
+                      <div className="max-w-[1520px] mx-auto rounded-[28px] sm:rounded-[36px] lg:rounded-[42px] bg-[#ebe8e2]/90 backdrop-blur-2xl p-5 sm:p-8 lg:p-10 border border-black/[0.08] shadow-2xl">
+                        <DiscoverSkills />
+                      </div>
                     </div>
                   </PublicLayout>
                 }
@@ -97,7 +93,11 @@ export default function App() {
                 path="/community"
                 element={
                   <PublicLayout>
-                    <CommunityFeed />
+                    <div className="w-full bg-[#0d1017] py-4 sm:py-6 px-2 sm:px-4 lg:px-6 min-h-[calc(100vh-80px)]">
+                      <div className="max-w-[1520px] mx-auto rounded-[28px] sm:rounded-[36px] lg:rounded-[42px] bg-[#ebe8e2]/90 backdrop-blur-2xl p-5 sm:p-8 lg:p-10 border border-black/[0.08] shadow-2xl">
+                        <CommunityFeed />
+                      </div>
+                    </div>
                   </PublicLayout>
                 }
               />

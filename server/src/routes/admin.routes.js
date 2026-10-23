@@ -19,6 +19,10 @@ import {
   updateSettings,
   getAdminSkills,
   removeUserSkill,
+  getStudentVerificationDocument,
+  deleteStudentVerificationDocument,
+  cleanupVerificationDocuments,
+  cleanupVerificationSchema,
   updateVerificationSchema,
   updateStudentStatusSchema,
   updateRoleSchema,
@@ -64,6 +68,25 @@ router.patch(
   requireRoles('PLATFORM_ADMIN', 'COLLEGE_ADMIN'),
   validate(updateVerificationSchema),
   updateVerification
+);
+
+router.get(
+  '/students/:studentId/verification-document',
+  requireRoles('PLATFORM_ADMIN', 'COLLEGE_ADMIN'),
+  getStudentVerificationDocument
+);
+
+router.delete(
+  '/students/:studentId/verification-document',
+  requireRoles('PLATFORM_ADMIN', 'COLLEGE_ADMIN'),
+  deleteStudentVerificationDocument
+);
+
+router.post(
+  '/verification-documents/cleanup',
+  requireRoles('PLATFORM_ADMIN'),
+  validate(cleanupVerificationSchema),
+  cleanupVerificationDocuments
 );
 
 router.patch(

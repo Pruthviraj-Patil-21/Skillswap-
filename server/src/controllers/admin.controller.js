@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { z } from 'zod';
 import { prisma } from '../config/prisma.js';
 import { BadRequestError, NotFoundError, ForbiddenError } from '../utils/errors.js';
@@ -10,12 +12,22 @@ import {
   updatePlatformSettings,
   transferOperationalOwnership,
 } from '../services/settings.service.js';
+import { PRIVATE_DOCUMENTS_DIR, validateDocumentFileContent } from '../middlewares/verificationUpload.middleware.js';
 
 export const updateVerificationSchema = {
   body: z.object({
     status: z.enum(['APPROVED', 'REJECTED']),
     notes: z.string().max(500).optional(),
   }),
+};
+
+export const cleanupVerificationSchema = {
+  body: z
+    .object({
+      daysOld: z.number().int().min(0).optional(),
+      onlyApproved: z.boolean().optional(),
+    })
+    .optional(),
 };
 
 export const updateStudentStatusSchema = {
@@ -308,6 +320,8 @@ export const updateVerification = async (req, res, next) => {
         isVerified,
         verificationStatus: status,
         verificationNotes: notes?.trim() || null,
+        verificationReviewedAt: new Date(),
+        verificationReviewedById: req.user.id,
       },
     });
 
@@ -323,6 +337,15 @@ export const updateVerification = async (req, res, next) => {
       },
     });
 
+    const io = req.app.get('io');
+    if (io) {
+      io.to(`user:${studentId}`).emit('verification:updated', {
+        status,
+        isVerified,
+        notes: notes?.trim() || null,
+      });
+    }
+
     await logAudit({
       actorId: req.user.id,
       action: `STUDENT_VERIFICATION_${status}`,
@@ -334,6 +357,149 @@ export const updateVerification = async (req, res, next) => {
 
     const { passwordHash: _, ...userWithoutPassword } = updated;
     return successResponse(res, `Student verification set to ${status}.`, userWithoutPassword);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Stream a student's verification document securely to authorized administrators.
+ */
+export const getStudentVerificationDocument = async (req, res, next) => {
+  try {
+    const { studentId } = req.params;
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      select: { id: true, studentIdCardUrl: true, fullName: true },
+    });
+
+    if (!student || !student.studentIdCardUrl) {
+      throw new NotFoundError('Verification document not found for this student.');
+    }
+
+    const filename = path.basename(student.studentIdCardUrl);
+    const filePath = path.join(PRIVATE_DOCUMENTS_DIR, filename);
+
+    if (!fs.existsSync(filePath)) {
+      throw new NotFoundError('Document file not found on storage server.');
+    }
+
+    const detectedMime = validateDocumentFileContent(filePath);
+    if (!detectedMime) {
+      throw new BadRequestError('Corrupted or invalid document file format.');
+    }
+
+    res.setHeader('Content-Type', detectedMime);
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+
+    return res.sendFile(filePath);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Delete a student's verification document (retention / privacy compliance).
+ */
+export const deleteStudentVerificationDocument = async (req, res, next) => {
+  try {
+    const { studentId } = req.params;
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      select: { id: true, studentIdCardUrl: true },
+    });
+
+    if (!student) {
+      throw new NotFoundError('Student not found.');
+    }
+
+    if (student.studentIdCardUrl) {
+      const filename = path.basename(student.studentIdCardUrl);
+      const filePath = path.join(PRIVATE_DOCUMENTS_DIR, filename);
+      if (fs.existsSync(filePath)) {
+        try {
+          fs.unlinkSync(filePath);
+        } catch (err) {
+          console.error('Failed to unlink verification document:', err);
+        }
+      }
+
+      await prisma.user.update({
+        where: { id: studentId },
+        data: { studentIdCardUrl: null },
+      });
+    }
+
+    await logAudit({
+      actorId: req.user.id,
+      action: 'STUDENT_VERIFICATION_DOCUMENT_DELETED',
+      targetType: 'User',
+      targetId: studentId,
+      req,
+    });
+
+    return successResponse(res, 'Student verification document deleted successfully.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Bulk cleanup verification documents based on retention policy.
+ */
+export const cleanupVerificationDocuments = async (req, res, next) => {
+  try {
+    const { daysOld = 30, onlyApproved = true } = req.body || {};
+    const cutoffDate = new Date();
+    cutoffDate.setDate(cutoffDate.getDate() - Number(daysOld));
+
+    const eligibleStudents = await prisma.user.findMany({
+      where: {
+        studentIdCardUrl: { not: null },
+        ...(onlyApproved ? { verificationStatus: 'APPROVED' } : {}),
+        verificationReviewedAt: { lte: cutoffDate },
+      },
+      select: { id: true, studentIdCardUrl: true },
+    });
+
+    let deletedCount = 0;
+    for (const student of eligibleStudents) {
+      if (student.studentIdCardUrl) {
+        const filename = path.basename(student.studentIdCardUrl);
+        const filePath = path.join(PRIVATE_DOCUMENTS_DIR, filename);
+        if (fs.existsSync(filePath)) {
+          try {
+            fs.unlinkSync(filePath);
+            deletedCount++;
+          } catch (err) {
+            console.error(`Failed to unlink document for student ${student.id}:`, err);
+          }
+        }
+      }
+    }
+
+    if (eligibleStudents.length > 0) {
+      await prisma.user.updateMany({
+        where: { id: { in: eligibleStudents.map((s) => s.id) } },
+        data: { studentIdCardUrl: null },
+      });
+    }
+
+    await logAudit({
+      actorId: req.user.id,
+      action: 'VERIFICATION_DOCUMENTS_BULK_PURGE',
+      targetType: 'System',
+      targetId: 'verification_storage',
+      details: { deletedCount, daysOld, onlyApproved },
+      req,
+    });
+
+    return successResponse(res, `Retention cleanup complete. Purged ${deletedCount} document(s).`, {
+      purgedCount: deletedCount,
+    });
   } catch (error) {
     next(error);
   }

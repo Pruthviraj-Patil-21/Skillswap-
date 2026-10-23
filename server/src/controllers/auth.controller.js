@@ -1,3 +1,4 @@
+import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
@@ -5,16 +6,18 @@ import { prisma } from '../config/prisma.js';
 import { BadRequestError, UnauthorizedError, ConflictError } from '../utils/errors.js';
 import { successResponse } from '../utils/response.js';
 import { logAudit } from '../services/audit.service.js';
-
+import { env } from '../config/env.js';
 import { verifyCollegeMembership, getCollegeVerificationConfig } from '../services/verification.service.js';
+import { validateDocumentFileContent } from '../middlewares/verificationUpload.middleware.js';
 
 export const registerSchema = {
   body: z.object({
     fullName: z.string().min(2, 'Name must be at least 2 characters'),
-    email: z.string().email('Valid college email required'),
+    email: z.string().email('Valid email address required'),
     password: z.string().min(6, 'Password must be at least 6 characters'),
     department: z.string().min(2, 'Department is required'),
     year: z.string().min(1, 'Year of study is required'),
+    collegeName: z.string().optional(),
     collegeId: z.string().optional(),
     avatarUrl: z.string().optional(),
   }),
@@ -38,8 +41,22 @@ export const getCollegeConfig = async (req, res, next) => {
 
 export const register = async (req, res, next) => {
   try {
-    const { fullName, email, password, department, year, collegeId, avatarUrl } = req.body;
+    const { fullName, email, password, department, year, collegeName, collegeId, avatarUrl } = req.body;
     const normalizedEmail = email.toLowerCase().trim();
+
+    // Validate uploaded verification document if attached
+    let studentIdCardUrl = null;
+    let verificationSubmittedAt = null;
+
+    if (req.file) {
+      const detectedMime = validateDocumentFileContent(req.file.path);
+      if (!detectedMime) {
+        try { fs.unlinkSync(req.file.path); } catch {}
+        throw new BadRequestError('Invalid document content. Uploaded file does not match an authentic image or PDF.');
+      }
+      studentIdCardUrl = req.file.filename;
+      verificationSubmittedAt = new Date();
+    }
 
     // Verify college membership using configurable institution criteria
     const { isVerified, verificationStatus, verificationNotes } = verifyCollegeMembership({
@@ -52,6 +69,9 @@ export const register = async (req, res, next) => {
     });
 
     if (existingUser) {
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch {}
+      }
       throw new ConflictError('An account with this email address already exists.');
     }
 
@@ -62,10 +82,14 @@ export const register = async (req, res, next) => {
         fullName: fullName.trim(),
         email: normalizedEmail,
         passwordHash,
+        collegeName: collegeName?.trim() || env.COLLEGE_NAME,
         collegeId: collegeId?.trim() || null,
+        studentIdCardUrl,
+        verificationSubmittedAt,
         isVerified,
         verificationStatus,
         verificationNotes,
+        isEmailVerified: true,
         profile: {
           create: {
             department: department.trim(),
@@ -87,11 +111,11 @@ export const register = async (req, res, next) => {
       data: {
         userId: user.id,
         title: 'Welcome to SkillSwap Campus!',
-        message: requireAdminVerification
-          ? 'Your account is pending college verification. You can set up your profile and skills in the meantime.'
+        message: !user.isVerified
+          ? 'Your account is pending college verification. You will be notified once an administrator reviews your enrollment credentials.'
           : 'Your account is ready! Start exploring skills and connecting with peers.',
         type: 'SYSTEM_ALERT',
-        link: '/student/profile',
+        link: '/student',
       },
     });
 
@@ -119,6 +143,9 @@ export const register = async (req, res, next) => {
       201
     );
   } catch (error) {
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      try { fs.unlinkSync(req.file.path); } catch {}
+    }
     next(error);
   }
 };

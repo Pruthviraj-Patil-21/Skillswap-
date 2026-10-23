@@ -6,6 +6,7 @@ import { prisma } from '../config/prisma.js';
 import { NotFoundError, BadRequestError } from '../utils/errors.js';
 import { successResponse } from '../utils/response.js';
 import { logAudit } from '../services/audit.service.js';
+import { PRIVATE_DOCUMENTS_DIR, validateDocumentFileContent } from '../middlewares/verificationUpload.middleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '../../uploads/avatars');
@@ -39,9 +40,16 @@ export const getMyProfile = async (req, res, next) => {
             id: true,
             fullName: true,
             email: true,
+            collegeId: true,
+            collegeName: true,
             role: true,
             isVerified: true,
+            isEmailVerified: true,
             verificationStatus: true,
+            verificationNotes: true,
+            verificationSubmittedAt: true,
+            verificationReviewedAt: true,
+            studentIdCardUrl: true,
             createdAt: true,
           },
         },
@@ -59,7 +67,17 @@ export const getMyProfile = async (req, res, next) => {
       throw new NotFoundError('Student profile not found.');
     }
 
-    return successResponse(res, 'Profile retrieved.', profile);
+    const hasVerificationDocument = Boolean(profile.user.studentIdCardUrl);
+    const { studentIdCardUrl: _, ...userClean } = profile.user;
+    const sanitizedProfile = {
+      ...profile,
+      user: {
+        ...userClean,
+        hasVerificationDocument,
+      },
+    };
+
+    return successResponse(res, 'Profile retrieved.', sanitizedProfile);
   } catch (error) {
     next(error);
   }
@@ -445,6 +463,132 @@ export const deleteAvatar = async (req, res, next) => {
     });
 
     return successResponse(res, 'Profile picture removed successfully.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Upload or resubmit verification document (student ID, enrollment document).
+ */
+export const uploadVerificationDocument = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      throw new BadRequestError('Verification document file is required.');
+    }
+
+    const detectedMime = validateDocumentFileContent(req.file.path);
+    if (!detectedMime) {
+      if (fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+      }
+      throw new BadRequestError('Invalid or corrupted document. Only valid JPEG, PNG, WebP, and PDF files are accepted.');
+    }
+
+    const { collegeName, collegeId } = req.body || {};
+
+    const currentUser = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { id: true, studentIdCardUrl: true },
+    });
+
+    if (!currentUser) {
+      if (fs.existsSync(req.file.path)) {
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+      }
+      throw new NotFoundError('User not found.');
+    }
+
+    // Unlink old document if present
+    if (currentUser.studentIdCardUrl) {
+      const oldFilename = path.basename(currentUser.studentIdCardUrl);
+      const oldPath = path.join(PRIVATE_DOCUMENTS_DIR, oldFilename);
+      if (fs.existsSync(oldPath)) {
+        try {
+          fs.unlinkSync(oldPath);
+        } catch (err) {
+          console.error('Failed to unlink old document:', err);
+        }
+      }
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.id },
+      data: {
+        studentIdCardUrl: req.file.filename,
+        isVerified: false,
+        verificationStatus: 'PENDING',
+        verificationSubmittedAt: new Date(),
+        verificationNotes: null,
+        ...(collegeName ? { collegeName: collegeName.trim() } : {}),
+        ...(collegeId ? { collegeId: collegeId.trim() } : {}),
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        collegeId: true,
+        collegeName: true,
+        role: true,
+        isVerified: true,
+        verificationStatus: true,
+        verificationSubmittedAt: true,
+      },
+    });
+
+    await logAudit({
+      actorId: req.user.id,
+      action: 'STUDENT_VERIFICATION_DOCUMENT_SUBMITTED',
+      targetType: 'User',
+      targetId: req.user.id,
+      req,
+    });
+
+    return successResponse(res, 'Verification document submitted successfully. An administrator will review your enrollment.', {
+      ...updatedUser,
+      hasVerificationDocument: true,
+    });
+  } catch (error) {
+    if (req.file && fs.existsSync(req.file.path)) {
+      try { fs.unlinkSync(req.file.path); } catch (e) {}
+    }
+    next(error);
+  }
+};
+
+/**
+ * Securely stream student's own verification document.
+ */
+export const getMyVerificationDocument = async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { studentIdCardUrl: true },
+    });
+
+    if (!user || !user.studentIdCardUrl) {
+      throw new NotFoundError('No verification document found on your account.');
+    }
+
+    const filename = path.basename(user.studentIdCardUrl);
+    const filePath = path.join(PRIVATE_DOCUMENTS_DIR, filename);
+
+    if (!fs.existsSync(filePath)) {
+      throw new NotFoundError('Document file not found on storage server.');
+    }
+
+    const detectedMime = validateDocumentFileContent(filePath);
+    if (!detectedMime) {
+      throw new BadRequestError('Corrupted or invalid document file format.');
+    }
+
+    res.setHeader('Content-Type', detectedMime);
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+
+    return res.sendFile(filePath);
   } catch (error) {
     next(error);
   }

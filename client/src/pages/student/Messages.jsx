@@ -209,11 +209,13 @@ export function Messages() {
 
     socket.on('new_message', handleNewMessage);
     socket.on('user_typing', handleTyping);
+    socket.on('call:incoming', handleIncomingCall);
     socket.on('incoming_call', handleIncomingCall);
 
     return () => {
       socket.off('new_message', handleNewMessage);
       socket.off('user_typing', handleTyping);
+      socket.off('call:incoming', handleIncomingCall);
       socket.off('incoming_call', handleIncomingCall);
     };
   }, [socket, activeConvId, user]);
@@ -227,7 +229,10 @@ export function Messages() {
 
     try {
       const res = await api.post(`/chat/conversations/${activeConvId}/messages`, { content });
-      setMessages((prev) => [...prev, res.data]);
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === res.data.id)) return prev;
+        return [...prev, res.data];
+      });
       setDeliveryError(null);
     } catch (err) {
       setDeliveryError(err.message || 'Failed to send message');
@@ -338,12 +343,12 @@ export function Messages() {
   const isBlocked = activeConvData?.isBlocked;
 
   return (
-    <div className="h-[calc(100vh-8.5rem)] flex flex-col lg:flex-row gap-4 pb-2 text-slate-900 dark:text-slate-100 animate-fade-in">
+    <div className="h-[calc(100vh-8.5rem)] flex flex-col lg:flex-row gap-4 pb-2 text-neutral-900 animate-fade-in">
       {/* Conversations List (Left Column) */}
-      <div className="w-full lg:w-80 shrink-0 rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl p-3.5 flex flex-col h-full overflow-hidden">
-        <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className="w-full lg:w-80 shrink-0 rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md p-3.5 flex flex-col h-full overflow-hidden">
+        <div className="p-2.5 border-b border-black/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-white font-display">Conversations</h2>
+            <h2 className="text-sm font-bold text-neutral-950 font-display">Conversations</h2>
             {connected && (
               <span className="flex h-2 w-2 relative" title="Real-time connected">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -351,12 +356,12 @@ export function Messages() {
               </span>
             )}
           </div>
-          <Badge variant="indigo" size="xs" className="border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#ebe8e2] text-neutral-900 border border-black/10">
             {conversations.length} Active
-          </Badge>
+          </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-200/60 dark:divide-slate-800/60 mt-2 space-y-1">
+        <div className="flex-1 overflow-y-auto divide-y divide-black/[0.06] mt-2 space-y-1">
           {conversations.map((conv) => {
             const isSelected = conv.id === activeConvId;
             return (
@@ -365,34 +370,34 @@ export function Messages() {
                 onClick={() => setActiveConvId(conv.id)}
                 className={`p-3 rounded-2xl cursor-pointer transition-all ${
                   isSelected
-                    ? 'bg-brand-500/15 border border-brand-500/30 shadow-sm'
-                    : 'hover:bg-slate-100 dark:hover:bg-slate-900 border border-transparent'
+                    ? 'bg-black text-white shadow-xs'
+                    : 'hover:bg-black/5 text-neutral-900 border border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-sm">
+                    <div className={`w-10 h-10 rounded-full font-bold text-xs flex items-center justify-center shrink-0 shadow-xs ${isSelected ? 'bg-white text-black' : 'bg-black text-white'}`}>
                       {conv.peer?.fullName?.charAt(0) || 'P'}
                     </div>
                     {conv.unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-xs">
+                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-xs">
                         {conv.unreadCount}
                       </span>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">{conv.peer?.fullName}</p>
-                      <span className="text-[10px] text-slate-500">
+                      <p className={`text-xs font-bold truncate ${isSelected ? 'text-white' : 'text-neutral-950'}`}>{conv.peer?.fullName}</p>
+                      <span className={`text-[10px] ${isSelected ? 'text-neutral-400' : 'text-neutral-500'}`}>
                         {conv.updatedAt
                           ? new Date(conv.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                           : ''}
                       </span>
                     </div>
-                    <p className="text-[11px] text-brand-600 dark:text-brand-400 font-medium truncate mt-0.5">
+                    <p className={`text-[11px] font-medium truncate mt-0.5 ${isSelected ? 'text-neutral-300' : 'text-neutral-700'}`}>
                       Swapping {conv.skillWanted?.name}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    <p className={`text-[11px] truncate mt-0.5 ${isSelected ? 'text-neutral-400' : 'text-neutral-500'}`}>
                       {conv.lastMessage?.content || 'No messages yet'}
                     </p>
                   </div>
@@ -404,33 +409,33 @@ export function Messages() {
       </div>
 
       {/* Main Chat Panel */}
-      <div className="flex-1 rounded-3xl bg-white/90 dark:bg-[#0c1222]/90 border border-slate-200/80 dark:border-slate-800/80 shadow-soft dark:shadow-glass backdrop-blur-xl flex flex-col h-full overflow-hidden">
+      <div className="flex-1 rounded-[28px] sm:rounded-[36px] bg-[#dedad1]/85 border border-black/[0.08] shadow-sm backdrop-blur-md flex flex-col h-full overflow-hidden">
         {/* Chat Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#080d1a]/80 backdrop-blur-md flex items-center justify-between shrink-0">
+        <div className="px-5 py-3.5 border-b border-black/[0.08] bg-[#ebe8e2]/70 backdrop-blur-md flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             {activePeer?.avatarUrl ? (
               <img
                 src={activePeer.avatarUrl}
                 alt={activePeer?.fullName}
-                className="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-800 shadow-md shrink-0"
+                className="w-10 h-10 rounded-full object-cover ring-2 ring-black/10 shadow-xs shrink-0"
                 onError={(e) => {
                   e.target.style.display = 'none';
                   if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                 }}
               />
             ) : null}
-            <div className={`w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-violet-600 text-white font-bold items-center justify-center shadow-md shadow-brand-500/20 shrink-0 ${activePeer?.avatarUrl ? 'hidden' : 'flex'}`}>
+            <div className={`w-10 h-10 rounded-full bg-black text-white font-bold items-center justify-center shadow-xs shrink-0 ${activePeer?.avatarUrl ? 'hidden' : 'flex'}`}>
               {activePeer?.fullName?.charAt(0) || 'P'}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">{activePeer?.fullName}</h3>
-                <Badge variant={isExchangeCompleted ? 'slate' : 'emerald'} size="xs" className={isExchangeCompleted ? 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'}>
+                <h3 className="text-sm font-bold text-neutral-950">{activePeer?.fullName}</h3>
+                <Badge className={isExchangeCompleted ? 'border-black/15 bg-black/5 text-neutral-700' : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 font-semibold'}>
                   {isExchangeCompleted ? 'Completed Swap' : 'Active Swap'}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Learning <span className="font-semibold text-brand-600 dark:text-brand-400">{activeSkill?.name}</span> •{' '}
+              <p className="text-xs text-neutral-600">
+                Learning <span className="font-semibold text-neutral-900">{activeSkill?.name}</span> •{' '}
                 {activePeer?.profile?.department || 'Apex Student'}
               </p>
             </div>
@@ -442,7 +447,7 @@ export function Messages() {
               onClick={() => handleStartCall(false)}
               disabled={isBlocked || isExchangeCompleted}
               title="Voice Call"
-              className="p-2 sm:px-3 sm:py-2 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold disabled:opacity-40 active:scale-95 shadow-sm"
+              className="p-2 sm:px-3 sm:py-2 text-neutral-900 hover:bg-black/5 border border-black/15 rounded-full transition-all flex items-center gap-1.5 text-xs font-semibold disabled:opacity-40 cursor-pointer"
             >
               <Phone className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Call</span>
@@ -453,27 +458,25 @@ export function Messages() {
               onClick={() => handleStartCall(true)}
               disabled={isBlocked || isExchangeCompleted}
               title="Video Call"
-              className="p-2 sm:px-3 sm:py-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 rounded-xl transition-all flex items-center gap-1.5 text-xs font-bold disabled:opacity-40 active:scale-95 shadow-sm"
+              className="p-2 sm:px-3 sm:py-2 text-neutral-900 hover:bg-black/5 border border-black/15 rounded-full transition-all flex items-center gap-1.5 text-xs font-semibold disabled:opacity-40 cursor-pointer"
             >
               <Video className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Video</span>
             </button>
 
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
               onClick={() => setShowSessionDrawer(!showSessionDrawer)}
-              className="gap-1.5 text-xs font-semibold !rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+              className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-3 py-1.5 text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all"
             >
-              <Calendar className="w-3.5 h-3.5 text-brand-500" />
+              <Calendar className="w-3.5 h-3.5" />
               <span className="hidden md:inline">{sessionDetail ? 'Session' : 'Coordinate'}</span>
-            </Button>
+            </button>
 
             {/* Moderation Controls (Report & Block) */}
             <button
               onClick={() => setReportModalOpen(true)}
               title="Report user to campus moderation"
-              className="p-2 text-slate-500 dark:text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
+              className="p-2 text-neutral-600 hover:text-neutral-950 hover:bg-black/5 rounded-full transition-colors cursor-pointer"
             >
               <Flag className="w-4 h-4" />
             </button>
@@ -481,7 +484,7 @@ export function Messages() {
             <button
               onClick={() => setBlockModalOpen(true)}
               title="Block user"
-              className="p-2 text-slate-500 dark:text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
+              className="p-2 text-neutral-600 hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
             >
               <UserX className="w-4 h-4" />
             </button>
@@ -493,12 +496,12 @@ export function Messages() {
           <div
             className={`px-4 py-2 text-xs font-medium border-b flex items-center justify-between ${
               actionFeedback.type === 'success'
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                ? 'bg-emerald-500/10 text-emerald-900 border-emerald-500/30'
+                : 'bg-black/5 text-neutral-900 border-black/10'
             }`}
           >
             <span>{actionFeedback.text}</span>
-            <button onClick={() => setActionFeedback(null)} className="text-xs font-bold">
+            <button onClick={() => setActionFeedback(null)} className="text-xs font-bold cursor-pointer">
               ✕
             </button>
           </div>
@@ -506,15 +509,15 @@ export function Messages() {
 
         {/* Retention / Block notice banners */}
         {isBlocked && (
-          <div className="px-4 py-2 bg-rose-500/10 border-b border-rose-500/30 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-rose-500 shrink-0" />
+          <div className="px-4 py-2 bg-rose-500/10 border-b border-rose-500/30 text-xs font-semibold text-rose-900 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
             <span>Messaging is disabled because a block is active between participants.</span>
           </div>
         )}
 
         {isExchangeCompleted && (
-          <div className="px-4 py-2 bg-slate-100/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="px-4 py-2 bg-[#ebe8e2]/80 border-b border-black/[0.08] text-xs text-neutral-700 flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
               Exchange completed. Chat history is preserved under campus retention guidelines for your reference and feedback.
             </span>
@@ -522,16 +525,16 @@ export function Messages() {
         )}
 
         {/* Message Thread */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/50 dark:bg-[#080d1a]/50">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#ebe8e2]/40">
           {loadingMessages ? (
             <LoadingSpinner message="Loading messages..." />
           ) : messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
-              <div className="w-12 h-12 rounded-2xl bg-brand-500/15 text-brand-500 flex items-center justify-center mb-3 border border-brand-500/25">
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-neutral-500">
+              <div className="w-12 h-12 rounded-full bg-black text-white flex items-center justify-center mb-3 shadow-xs">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">Chat unlocked!</p>
-              <p className="text-xs max-w-sm mt-1 text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-sm font-bold text-neutral-950">Chat unlocked!</p>
+              <p className="text-xs max-w-sm mt-1 text-neutral-600 leading-relaxed">
                 Say hello to {activePeer?.fullName?.split(' ')[0]} and decide on a convenient time and place to swap skills.
               </p>
             </div>
@@ -555,14 +558,14 @@ export function Messages() {
                         <img
                           src={senderAvatar}
                           alt="Peer"
-                          className="w-7 h-7 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-800 shadow-sm"
+                          className="w-7 h-7 rounded-full object-cover ring-1 ring-black/10 shadow-xs"
                           onError={(e) => {
                             e.target.style.display = 'none';
                             if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                           }}
                         />
                       ) : null}
-                      <div className={`w-7 h-7 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold text-[10px] items-center justify-center shadow-sm ${senderAvatar ? 'hidden' : 'flex'}`}>
+                      <div className={`w-7 h-7 rounded-full bg-black text-white font-bold text-[10px] items-center justify-center shadow-xs ${senderAvatar ? 'hidden' : 'flex'}`}>
                         {senderInitial || 'P'}
                       </div>
                     </div>
@@ -570,23 +573,23 @@ export function Messages() {
 
                   <div className={`flex flex-col ${isMine ? 'items-end' : 'items-start'} max-w-[80%] sm:max-w-md`}>
                     <div
-                      className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm ${
+                      className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
                         isMine
-                          ? 'bg-gradient-to-r from-brand-600 via-indigo-600 to-indigo-700 text-white rounded-br-xs'
-                          : 'bg-white text-slate-800 border border-slate-200 dark:bg-[#0c1222] dark:text-slate-200 dark:border-slate-800 rounded-bl-xs'
+                          ? 'bg-black text-white rounded-br-xs'
+                          : 'bg-white/95 text-neutral-900 border border-black/10 rounded-bl-xs'
                       }`}
                     >
                       <p className="break-words whitespace-pre-wrap">{msg.content}</p>
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-1 px-1">
+                    <div className="flex items-center gap-1 text-[10px] text-neutral-500 mt-1 px-1">
                       <span>
                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                       {isMine && (
                         msg.isRead ? (
-                          <CheckCheck className="w-3.5 h-3.5 text-brand-500 dark:text-brand-400 inline" title="Read" />
+                          <CheckCheck className="w-3.5 h-3.5 text-neutral-900 inline" title="Read" />
                         ) : (
-                          <Check className="w-3 h-3 text-slate-400 dark:text-slate-500 inline" title="Delivered" />
+                          <Check className="w-3 h-3 text-neutral-400 inline" title="Delivered" />
                         )
                       )}
                     </div>
@@ -598,14 +601,14 @@ export function Messages() {
                         <img
                           src={senderAvatar}
                           alt="Me"
-                          className="w-7 h-7 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-800 shadow-sm"
+                          className="w-7 h-7 rounded-full object-cover ring-1 ring-black/10 shadow-xs"
                           onError={(e) => {
                             e.target.style.display = 'none';
                             if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                           }}
                         />
                       ) : null}
-                      <div className={`w-7 h-7 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white font-bold text-[10px] items-center justify-center shadow-sm ${senderAvatar ? 'hidden' : 'flex'}`}>
+                      <div className={`w-7 h-7 rounded-full bg-black text-white font-bold text-[10px] items-center justify-center shadow-xs ${senderAvatar ? 'hidden' : 'flex'}`}>
                         {senderInitial || 'S'}
                       </div>
                     </div>
@@ -615,8 +618,8 @@ export function Messages() {
             })
           )}
           {peerTyping && (
-            <div className="text-xs text-brand-600 dark:text-brand-400 italic flex items-center gap-1.5 animate-pulse pl-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-500" />
+            <div className="text-xs text-neutral-700 italic flex items-center gap-1.5 animate-pulse pl-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-black" />
               {peerTyping} is typing...
             </div>
           )}
@@ -625,19 +628,19 @@ export function Messages() {
 
         {/* Delivery Error Feedback */}
         {deliveryError && (
-          <div className="px-4 py-2 bg-rose-500/10 border-t border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
+          <div className="px-4 py-2 bg-rose-500/10 border-t border-rose-500/30 text-xs text-rose-800 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
-              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               {deliveryError}
             </span>
-            <button onClick={() => setDeliveryError(null)} className="font-bold text-xs">
+            <button onClick={() => setDeliveryError(null)} className="font-bold text-xs cursor-pointer">
               ✕
             </button>
           </div>
         )}
 
         {/* Chat Input Bar */}
-        <form onSubmit={handleSendMessage} className="p-3 bg-slate-50 dark:bg-[#080d1a] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+        <form onSubmit={handleSendMessage} className="p-3 bg-[#ebe8e2]/80 border-t border-black/[0.08] flex items-center gap-2 shrink-0">
           <input
             type="text"
             value={messageInput}
@@ -648,48 +651,46 @@ export function Messages() {
                 ? 'Messaging is blocked between participants'
                 : `Message ${activePeer?.fullName?.split(' ')[0] || 'peer'}...`
             }
-            className="flex-1 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-[#0c1222] focus:bg-white dark:focus:bg-[#0c1222] focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-3 rounded-full border border-black/10 text-xs sm:text-sm text-neutral-950 placeholder:text-neutral-500 bg-white/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20 focus:border-black transition-all disabled:opacity-50"
           />
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            size="md"
             disabled={!messageInput.trim() || isBlocked}
-            className="gap-1.5 px-4 !rounded-2xl shadow-lg shadow-brand-500/25"
+            className="bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-4 py-3 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all flex items-center justify-center disabled:opacity-40"
           >
             <Send className="w-4 h-4" />
-          </Button>
+          </button>
         </form>
       </div>
 
       {/* Session Coordination Drawer / Modal */}
       {showSessionDrawer && (
         <div className="fixed inset-0 z-50 overflow-hidden flex justify-end">
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onClick={() => setShowSessionDrawer(false)} />
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity" onClick={() => setShowSessionDrawer(false)} />
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="relative w-full max-w-md bg-white dark:bg-[#0c1222] shadow-2xl h-full p-6 sm:p-7 overflow-y-auto space-y-6 z-10 border-l border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100"
+            className="relative w-full max-w-md bg-[#ebe8e2] shadow-2xl h-full p-6 sm:p-7 overflow-y-auto space-y-6 z-10 border-l border-black/10 text-neutral-900"
           >
-            <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-brand-500" />
+            <div className="flex items-center justify-between pb-4 border-b border-black/[0.08]">
+              <h3 className="text-base font-bold text-neutral-950 flex items-center gap-2 font-display">
+                <Calendar className="w-5 h-5 text-neutral-900" />
                 Session Coordination
               </h3>
               <button
                 onClick={() => setShowSessionDrawer(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="p-1 rounded-full text-neutral-600 hover:text-neutral-950 hover:bg-black/5 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {sessionDetail && (
-              <div className="p-4.5 rounded-2xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 text-xs space-y-3">
+              <div className="p-4.5 rounded-2xl bg-[#dedad1]/80 border border-black/10 text-xs space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-500 dark:text-slate-400">Current Status:</span>
+                  <span className="font-semibold text-neutral-600">Current Status:</span>
                   <Badge
                     variant={
                       sessionDetail.status === 'CONFIRMED'
@@ -705,8 +706,8 @@ export function Messages() {
 
                 {sessionDetail.scheduledAt && (
                   <div>
-                    <span className="font-semibold text-slate-500 dark:text-slate-400 block">Agreed Date & Time:</span>
-                    <p className="font-bold text-slate-900 dark:text-white mt-0.5 text-sm">
+                    <span className="font-semibold text-neutral-600 block">Agreed Date & Time:</span>
+                    <p className="font-bold text-neutral-950 mt-0.5 text-sm">
                       {new Date(sessionDetail.scheduledAt).toLocaleString([], {
                         dateStyle: 'medium',
                         timeStyle: 'short',
@@ -716,8 +717,8 @@ export function Messages() {
                 )}
 
                 <div>
-                  <span className="font-semibold text-slate-500 dark:text-slate-400 block">Location / Meeting:</span>
-                  <p className="text-slate-700 dark:text-slate-300 mt-0.5 leading-relaxed font-medium">
+                  <span className="font-semibold text-neutral-600 block">Location / Meeting:</span>
+                  <p className="text-neutral-800 mt-0.5 leading-relaxed font-medium">
                     {sessionDetail.locationType === 'IN_PERSON' ? '📍 ' : '🔗 '}
                     {sessionDetail.locationDetails || sessionDetail.meetingUrl || 'To be decided'}
                   </p>
@@ -725,14 +726,12 @@ export function Messages() {
 
                 {sessionDetail.status === 'PROPOSED' && (
                   <div className="pt-2">
-                    <Button
-                      variant="primary"
-                      size="sm"
+                    <button
                       onClick={() => handleUpdateSessionStatus('CONFIRMED')}
-                      className="w-full !rounded-xl shadow-lg shadow-brand-500/25"
+                      className="w-full bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-4 py-2 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all"
                     >
                       Confirm Agreement
-                    </Button>
+                    </button>
                   </div>
                 )}
               </div>
@@ -740,19 +739,19 @@ export function Messages() {
 
             {/* Propose or Reschedule Form */}
             <form onSubmit={handleSaveSession} className="space-y-4">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-600">
                 {sessionDetail ? 'Reschedule / Update Details' : 'Propose Meeting Details'}
               </h4>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
                   Proposed Date & Time
                 </label>
                 <input
                   type="datetime-local"
                   value={sessionForm.scheduledAt}
                   onChange={(e) => setSessionForm({ ...sessionForm, scheduledAt: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+                  className="w-full px-3.5 py-2.5 rounded-2xl border border-black/10 text-xs text-neutral-950 bg-[#dedad1]/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/20"
                 />
               </div>
 
@@ -794,9 +793,13 @@ export function Messages() {
                 onChange={(e) => setSessionForm({ ...sessionForm, notes: e.target.value })}
               />
 
-              <Button type="submit" variant="primary" loading={savingSession} className="w-full !rounded-xl shadow-lg shadow-brand-500/25">
+              <button
+                type="submit"
+                disabled={savingSession}
+                className="w-full bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-4 py-2.5 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all"
+              >
                 {sessionDetail ? 'Update Session Proposal' : 'Send Session Proposal'}
-              </Button>
+              </button>
             </form>
           </motion.div>
         </div>
@@ -805,17 +808,24 @@ export function Messages() {
       {/* Block User Confirmation Modal */}
       <Modal isOpen={blockModalOpen} onClose={() => setBlockModalOpen(false)} title="Block Student">
         <div className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Are you sure you want to block <span className="font-bold text-slate-900 dark:text-white">{activePeer?.fullName}</span>?
+          <p className="text-xs text-neutral-600 leading-relaxed">
+            Are you sure you want to block <span className="font-bold text-neutral-950">{activePeer?.fullName}</span>?
             They will not be able to message you or send you skill exchange requests.
           </p>
           <div className="pt-2 flex justify-end gap-2.5">
-            <Button variant="secondary" size="sm" onClick={() => setBlockModalOpen(false)} className="!rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            <button
+              onClick={() => setBlockModalOpen(false)}
+              className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer"
+            >
               Cancel
-            </Button>
-            <Button variant="danger" size="sm" loading={submittingBlock} onClick={handleBlockUser} className="!rounded-xl shadow-sm">
+            </button>
+            <button
+              disabled={submittingBlock}
+              onClick={handleBlockUser}
+              className="rounded-full bg-rose-600 text-white hover:bg-rose-700 px-4 py-2 text-xs font-semibold cursor-pointer shadow-xs"
+            >
               Block Student
-            </Button>
+            </button>
           </div>
         </div>
       </Modal>
@@ -823,8 +833,8 @@ export function Messages() {
       {/* Report User Modal */}
       <Modal isOpen={reportModalOpen} onClose={() => setReportModalOpen(false)} title="Report Student to Campus Administration">
         <form onSubmit={handleSubmitReport} className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Submit a confidential report regarding <span className="font-bold text-slate-900 dark:text-white">{activePeer?.fullName}</span>. Campus administrators will inspect exchange messages and take appropriate honor code action.
+          <p className="text-xs text-neutral-600 leading-relaxed">
+            Submit a confidential report regarding <span className="font-bold text-neutral-950">{activePeer?.fullName}</span>. Campus administrators will inspect exchange messages and take appropriate honor code action.
           </p>
 
           <Select
@@ -850,12 +860,20 @@ export function Messages() {
           />
 
           <div className="pt-2 flex justify-end gap-2.5">
-            <Button variant="secondary" size="sm" onClick={() => setReportModalOpen(false)} className="!rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            <button
+              type="button"
+              onClick={() => setReportModalOpen(false)}
+              className="rounded-full border border-black/20 hover:border-black text-neutral-900 hover:bg-black/5 px-4 py-2 text-xs font-semibold cursor-pointer"
+            >
               Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" loading={submittingReport} className="!rounded-xl shadow-lg shadow-brand-500/25">
+            </button>
+            <button
+              type="submit"
+              disabled={submittingReport}
+              className="bg-black text-white hover:bg-neutral-800 rounded-full font-semibold px-4 py-2 text-xs shadow-xs hover:shadow-md cursor-pointer transition-all"
+            >
               Submit Report
-            </Button>
+            </button>
           </div>
         </form>
       </Modal>
@@ -865,8 +883,8 @@ export function Messages() {
         isOpen={callModalOpen}
         isInitiator={callIsInitiator}
         isVideo={callIsVideo}
-        peer={activePeer}
-        conversationId={activeConvId}
+        peer={activePeer || (incomingCallData ? { id: incomingCallData.callerId, fullName: incomingCallData.callerName, avatarUrl: incomingCallData.callerAvatar } : null)}
+        conversationId={activeConvId || incomingCallData?.conversationId}
         incomingCallData={incomingCallData}
         socket={socket}
         onClose={() => {

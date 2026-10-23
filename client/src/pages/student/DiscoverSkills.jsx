@@ -17,13 +17,10 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { Badge } from '../../components/common/Badge.jsx';
-import { Button } from '../../components/common/Button.jsx';
 import { Textarea } from '../../components/common/Input.jsx';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 import { EmptyState } from '../../components/common/EmptyState.jsx';
 import { Modal } from '../../components/common/Modal.jsx';
-import { LightswindGlowCard } from '../../components/ui/LightswindGlowCard.jsx';
 import { SkillIcon } from '../../components/common/SkillIcon.jsx';
 
 export function DiscoverSkills() {
@@ -31,7 +28,7 @@ export function DiscoverSkills() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Mode: 'ai' (AI Peer Recommendations) or 'browse' (Standard Catalog)
-  const initialTab = searchParams.get('tab') === 'browse' ? 'browse' : 'ai';
+  const initialTab = searchParams.get('tab') || (user ? 'ai' : 'browse');
   const [activeTab, setActiveTab] = useState(initialTab);
 
   const [skillsList, setSkillsList] = useState([]);
@@ -56,7 +53,7 @@ export function DiscoverSkills() {
   const fetchCategories = async () => {
     try {
       const res = await api.get('/skills/categories');
-      setCategories(res.data || []);
+      setCategories(res.data || (Array.isArray(res) ? res : []));
     } catch (err) {
       console.error(err);
     }
@@ -72,7 +69,8 @@ export function DiscoverSkills() {
       if (year) params.append('year', year);
 
       const res = await api.get(`/skills/discover?${params.toString()}`);
-      setSkillsList(res.data.items || []);
+      const items = res.data?.items || res.items || (Array.isArray(res.data) ? res.data : []);
+      setSkillsList(items);
     } catch (err) {
       console.error('[Discover Skills Error]:', err);
     } finally {
@@ -81,6 +79,11 @@ export function DiscoverSkills() {
   };
 
   const fetchRecommendations = async () => {
+    if (!user) {
+      setActiveTab('browse');
+      fetchSkills();
+      return;
+    }
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -91,7 +94,8 @@ export function DiscoverSkills() {
       params.append('limit', '12');
 
       const res = await api.get(`/skills/recommendations?${params.toString()}`);
-      setRecommendations(res.data || []);
+      const list = Array.isArray(res.data) ? res.data : (Array.isArray(res) ? res : []);
+      setRecommendations(list);
     } catch (err) {
       console.error('[AI Recommendations Error]:', err);
     } finally {
@@ -181,27 +185,27 @@ export function DiscoverSkills() {
   ].filter((val, idx, self) => self.indexOf(val) === idx).slice(0, 6);
 
   return (
-    <div className="space-y-6 pb-12 text-slate-900 dark:text-slate-100 animate-fade-in">
+    <div className="space-y-6 pb-12 text-neutral-950 animate-fade-in">
       {/* Title & Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display">Discover Campus Skills</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight text-neutral-950 font-display">Discover Campus Skills</h1>
+          <p className="text-sm text-neutral-600 mt-1">
             Find peer teachers and skill exchange partners at Apex Institute of Technology
           </p>
         </div>
 
         {/* Discovery Mode Switcher Tabs */}
-        <div className="inline-flex p-1 bg-slate-100 dark:bg-[#0c1222] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-glass">
+        <div className="inline-flex p-1 bg-[#dedad1] rounded-full border border-black/10 shadow-xs">
           <button
             onClick={() => setActiveTab('ai')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'ai'
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-black text-white shadow-xs'
+                : 'text-neutral-700 hover:text-black'
             }`}
           >
-            <Brain className="w-4 h-4 text-brand-300" />
+            <Brain className="w-4 h-4 text-blue-400" />
             <span>AI Peer Match</span>
             <span className="px-1.5 py-0.2 bg-white/20 text-white rounded-full text-[10px] font-bold">
               AI
@@ -210,22 +214,22 @@ export function DiscoverSkills() {
 
           <button
             onClick={() => setActiveTab('browse')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all ${
               activeTab === 'browse'
-                ? 'bg-brand-600 text-white shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                ? 'bg-black text-white shadow-xs'
+                : 'text-neutral-700 hover:text-black'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <BookOpen className="w-4 h-4 text-neutral-600" />
             <span>All Skill Offerings</span>
           </button>
         </div>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl bg-white dark:bg-[#0c1222]/90 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-glass backdrop-blur-xl p-5 space-y-4">
+      <div className="rounded-[24px] bg-[#dedad1]/85 backdrop-blur-md border border-black/[0.08] shadow-xs p-5 sm:p-6 space-y-4">
         <div className="relative group">
-          <Search className="w-5 h-5 text-slate-400 dark:text-slate-500 absolute left-4 top-3.5 pointer-events-none group-focus-within:text-brand-500 dark:group-focus-within:text-brand-400 transition-colors" />
+          <Search className="w-5 h-5 text-neutral-500 absolute left-4 top-3.5 pointer-events-none group-focus-within:text-neutral-950 transition-colors" />
           <input
             type="text"
             value={query}
@@ -235,12 +239,12 @@ export function DiscoverSkills() {
                 ? 'Enter your learning goal or target skill (e.g., "Build cross-platform mobile apps with Flutter", "React frontend")...'
                 : 'Search catalog by skill name (React, Python), category, or keyword...'
             }
-            className="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#080d1a] text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all"
+            className="w-full pl-11 pr-10 py-3 rounded-full border border-black/10 bg-[#ebe8e2]/80 backdrop-blur-sm text-sm text-neutral-950 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+              className="absolute right-3.5 top-3.5 text-neutral-400 hover:text-neutral-900"
             >
               <X className="w-4 h-4" />
             </button>
@@ -250,18 +254,18 @@ export function DiscoverSkills() {
         {/* Quick Goal Pills (Visible in AI Match mode) */}
         {activeTab === 'ai' && quickGoals.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" /> Quick Goals:
+            <span className="text-[11px] font-semibold text-neutral-600 mr-1 flex items-center gap-1">
+              <Zap className="w-3.5 h-3.5 text-amber-500" /> Quick Goals:
             </span>
             {quickGoals.map((goal) => (
               <button
                 key={goal}
                 type="button"
                 onClick={() => setQuery(goal)}
-                className={`text-xs px-3 py-1 rounded-full border transition-all ${
+                className={`text-xs px-3.5 py-1 rounded-full border transition-all ${
                   query === goal
-                    ? 'bg-brand-600 text-white border-brand-500 font-semibold shadow-xs'
-                    : 'bg-slate-100 dark:bg-[#080d1a] border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-black text-white border-black font-semibold shadow-xs'
+                    : 'bg-[#ebe8e2]/80 backdrop-blur-sm border-black/10 text-neutral-800 hover:bg-black hover:text-white'
                 }`}
               >
                 {goal}
@@ -271,7 +275,7 @@ export function DiscoverSkills() {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline ml-1"
+                className="text-[11px] text-neutral-600 hover:text-neutral-950 underline ml-1"
               >
                 Clear
               </button>
@@ -280,15 +284,15 @@ export function DiscoverSkills() {
         )}
 
         {/* Dropdown Filters */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-black/10">
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            className="px-4 py-2.5 rounded-full border border-black/10 text-xs text-neutral-900 bg-[#ebe8e2]/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-black/10"
           >
-            <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">All Skill Categories</option>
+            <option value="" className="bg-[#ebe8e2] text-neutral-900">All Skill Categories</option>
             {categories.map((c) => (
-              <option key={c.id} value={c.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+              <option key={c.id} value={c.id} className="bg-[#ebe8e2] text-neutral-900">
                 {c.name}
               </option>
             ))}
@@ -297,28 +301,28 @@ export function DiscoverSkills() {
           <select
             value={department}
             onChange={(e) => setDepartment(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            className="px-4 py-2.5 rounded-full border border-black/10 text-xs text-neutral-900 bg-[#ebe8e2]/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-black/10"
           >
-            <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">All Departments</option>
-            <option value="Computer Science" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Computer Science</option>
-            <option value="Information Technology" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Information Technology</option>
-            <option value="Data Science & AI" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Data Science & AI</option>
-            <option value="Design & Media" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Design & Media</option>
-            <option value="Electronics & Communication" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Electronics</option>
-            <option value="Mechanical Engineering" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Mechanical</option>
+            <option value="" className="bg-[#ebe8e2] text-neutral-900">All Departments</option>
+            <option value="Computer Science" className="bg-[#ebe8e2] text-neutral-900">Computer Science</option>
+            <option value="Information Technology" className="bg-[#ebe8e2] text-neutral-900">Information Technology</option>
+            <option value="Data Science & AI" className="bg-[#ebe8e2] text-neutral-900">Data Science & AI</option>
+            <option value="Design & Media" className="bg-[#ebe8e2] text-neutral-900">Design & Media</option>
+            <option value="Electronics & Communication" className="bg-[#ebe8e2] text-neutral-900">Electronics</option>
+            <option value="Mechanical Engineering" className="bg-[#ebe8e2] text-neutral-900">Mechanical</option>
           </select>
 
           <select
             value={year}
             onChange={(e) => setYear(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-white bg-slate-50 dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+            className="px-4 py-2.5 rounded-full border border-black/10 text-xs text-neutral-900 bg-[#ebe8e2]/80 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-black/10"
           >
-            <option value="" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">All Academic Years</option>
-            <option value="1st Year" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">1st Year</option>
-            <option value="2nd Year" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">2nd Year</option>
-            <option value="3rd Year" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">3rd Year</option>
-            <option value="4th Year" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">4th Year</option>
-            <option value="Postgraduate / Master" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Postgraduate</option>
+            <option value="" className="bg-[#ebe8e2] text-neutral-900">All Academic Years</option>
+            <option value="1st Year" className="bg-[#ebe8e2] text-neutral-900">1st Year</option>
+            <option value="2nd Year" className="bg-[#ebe8e2] text-neutral-900">2nd Year</option>
+            <option value="3rd Year" className="bg-[#ebe8e2] text-neutral-900">3rd Year</option>
+            <option value="4th Year" className="bg-[#ebe8e2] text-neutral-900">4th Year</option>
+            <option value="Postgraduate / Master" className="bg-[#ebe8e2] text-neutral-900">Postgraduate</option>
           </select>
         </div>
       </div>
@@ -344,10 +348,9 @@ export function DiscoverSkills() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {recommendations.map((rec) => (
-              <LightswindGlowCard
+              <div
                 key={rec.student.id}
-                spotlightColor="rgba(99, 102, 241, 0.15)"
-                className="flex flex-col justify-between p-5 space-y-4 rounded-2xl bg-white dark:bg-[#0c1222]/90 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-glass"
+                className="flex flex-col justify-between p-5 sm:p-6 space-y-4 rounded-[24px] bg-[#dedad1]/85 backdrop-blur-md hover:bg-[#dedad1]/95 border border-black/[0.06] shadow-xs transition-all duration-200 text-left group"
               >
                 <div>
                   {/* Top Peer Bar */}
@@ -360,32 +363,33 @@ export function DiscoverSkills() {
                         <img
                           src={rec.student.avatarUrl}
                           alt={rec.student.fullName}
-                          className="w-10 h-10 rounded-2xl object-cover ring-2 ring-slate-200 dark:ring-slate-800 shrink-0"
+                          className="w-10 h-10 rounded-full object-cover ring-2 ring-black/10 shrink-0"
                           onError={(e) => {
                             e.target.style.display = 'none';
                             if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                           }}
                         />
                       ) : null}
-                      <div className={`w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-bold items-center justify-center shadow-md shadow-brand-500/20 shrink-0 ${rec.student.avatarUrl ? 'hidden' : 'flex'}`}>
+                      <div className={`w-10 h-10 rounded-full bg-neutral-900 text-white font-bold items-center justify-center shadow-xs shrink-0 ${rec.student.avatarUrl ? 'hidden' : 'flex'}`}>
                         {rec.student.fullName.charAt(0)}
                       </div>
                       <div>
-                        <h3 className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                        <h3 className="text-sm font-bold text-neutral-950 group-hover:text-neutral-700 transition-colors">
                           {rec.student.fullName}
                         </h3>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="text-[11px] text-neutral-600 font-medium">
                           {rec.student.department} • Year {rec.student.year || '1'}
                         </p>
                       </div>
                     </Link>
 
                     <div className="flex flex-col items-end gap-1">
-                      <Badge variant="emerald" size="xs" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
-                        ★ {rec.student.karmaScore?.toFixed(1) || '5.0'}
-                      </Badge>
+                      <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-900 bg-white/90 px-2.5 py-0.5 rounded-full border border-black/5 shadow-2xs">
+                        <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                        <span>{rec.student.karmaScore?.toFixed(1) || '5.0'}</span>
+                      </div>
                       {rec.matchPercentage && (
-                        <span className="text-[10px] font-bold text-violet-700 dark:text-violet-300 bg-violet-500/15 px-2 py-0.5 rounded-full border border-violet-500/30">
+                        <span className="text-[10px] font-bold text-blue-700 bg-blue-500/15 px-2 py-0.5 rounded-full border border-blue-500/20">
                           {rec.matchPercentage}% Match
                         </span>
                       )}
@@ -393,38 +397,38 @@ export function DiscoverSkills() {
                   </div>
 
                   {/* Explainable AI Match Reason */}
-                  <div className="mt-3.5 p-3 rounded-xl bg-violet-500/10 border border-violet-500/25 text-xs text-violet-800 dark:text-violet-200 flex items-start gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-violet-500 dark:text-violet-400 shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{rec.matchReason}</span>
+                  <div className="mt-3.5 p-3.5 rounded-2xl bg-[#ebe8e2]/80 backdrop-blur-sm border border-black/[0.06] text-xs text-neutral-800 flex items-start gap-2 shadow-2xs">
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed font-medium">{rec.matchReason}</span>
                   </div>
 
                   {/* Complementary swap badge if applicable */}
                   {rec.hasComplementaryMatch && (
-                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                    <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-700">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                       Two-Way Swap Compatible
                     </div>
                   )}
 
                   {/* Skills Section */}
-                  <div className="mt-3 space-y-2 text-xs">
+                  <div className="mt-3.5 space-y-2.5 text-xs">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
                         Can Teach You
                       </span>
-                      <div className="flex flex-wrap gap-1.5 mt-1">
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
                         {rec.student.offeredSkills?.map((s) => (
                           <div
                             key={s.id}
-                            className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-semibold border ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
                               s.name === rec.bestMatchedSkill?.name
-                                ? 'bg-brand-500/15 border-brand-500/30 text-brand-700 dark:text-brand-300'
-                                : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                                ? 'bg-black text-white border-black'
+                                : 'bg-white/90 border-black/5 text-neutral-900'
                             }`}
                           >
                             <SkillIcon skillName={s.name} size="xs" showContainer={false} />
                             <span>{s.name}</span>
-                            <span className="text-[10px] text-slate-400 dark:text-slate-500 font-normal">({s.proficiency?.slice(0, 3)})</span>
+                            <span className="text-[10px] opacity-70 font-normal">({s.proficiency?.slice(0, 3)})</span>
                           </div>
                         ))}
                       </div>
@@ -432,14 +436,14 @@ export function DiscoverSkills() {
 
                     {rec.student.wantedSkills && rec.student.wantedSkills.length > 0 && (
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
                           Wants to Learn
                         </span>
-                        <div className="flex flex-wrap gap-1.5 mt-1">
+                        <div className="flex flex-wrap gap-1.5 mt-1.5">
                           {rec.student.wantedSkills.map((s) => (
-                            <Badge key={s.id} variant="violet" size="xs" className="border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300">
+                            <span key={s.id} className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white/80 border border-black/5 text-neutral-900">
                               {s.name}
-                            </Badge>
+                            </span>
                           ))}
                         </div>
                       </div>
@@ -448,21 +452,20 @@ export function DiscoverSkills() {
                 </div>
 
                 {/* Footer Action */}
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                    {rec.student.availability || 'Flexible schedule'}
+                <div className="pt-3 border-t border-black/10 flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-neutral-500">
+                    Instant Peer Exchange
                   </span>
-                  <Button
-                    variant="primary"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={() => handleOpenRequestFromAiCard(rec)}
-                    className="gap-1.5 !rounded-xl shadow-md shadow-brand-500/20"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold transition-all group-hover:scale-105 shadow-2xs cursor-pointer"
                   >
+                    <span>Request Swap</span>
                     <Repeat className="w-3.5 h-3.5" />
-                    Request Swap
-                  </Button>
+                  </button>
                 </div>
-              </LightswindGlowCard>
+              </div>
             ))}
           </div>
         )
@@ -486,7 +489,7 @@ export function DiscoverSkills() {
             {skillsList.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between p-5 space-y-4 rounded-2xl bg-white dark:bg-[#0c1222]/90 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-glass hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+                className="flex flex-col justify-between p-5 sm:p-6 space-y-4 rounded-[24px] bg-[#dedad1]/85 backdrop-blur-md hover:bg-[#dedad1]/95 border border-black/[0.06] shadow-xs transition-all duration-200 text-left group"
               >
                 <div>
                   {/* Skill Name & Category with Tech Icon */}
@@ -494,37 +497,28 @@ export function DiscoverSkills() {
                     <div className="flex items-start gap-3 min-w-0">
                       <SkillIcon skillName={item.skill.name} categoryName={item.skill.category} size="md" />
                       <div className="min-w-0">
-                        <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 block truncate">
+                        <span className="text-[11px] font-semibold text-neutral-500 block truncate">
                           {item.skill.category}
                         </span>
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white mt-0.5 truncate">
+                        <h3 className="text-base font-bold text-neutral-950 mt-0.5 truncate">
                           {item.skill.name}
                         </h3>
                       </div>
                     </div>
-                    <Badge
-                      variant={
-                        item.proficiency === 'ADVANCED'
-                          ? 'emerald'
-                          : item.proficiency === 'INTERMEDIATE'
-                          ? 'sky'
-                          : 'slate'
-                      }
-                      size="xs"
-                    >
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-neutral-900 border border-black/5 shadow-2xs">
                       {item.proficiency}
-                    </Badge>
+                    </span>
                   </div>
 
                   {/* Description */}
                   {item.description && (
-                    <p className="mt-2.5 text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                    <div className="mt-2.5 p-3.5 rounded-2xl bg-[#ebe8e2]/80 backdrop-blur-sm border border-black/[0.06] text-xs text-neutral-700 leading-relaxed line-clamp-3 font-medium shadow-2xs">
                       {item.description}
-                    </p>
+                    </div>
                   )}
 
                   {/* Student Info */}
-                  <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <div className="mt-4 pt-3 border-t border-black/10 flex items-center justify-between">
                     <Link
                       to={`/student/profile/${item.student.id}`}
                       className="flex items-center gap-2.5 group"
@@ -533,28 +527,28 @@ export function DiscoverSkills() {
                         <img
                           src={item.student.avatarUrl}
                           alt={item.student.fullName}
-                          className="w-8 h-8 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-800 shrink-0"
+                          className="w-8 h-8 rounded-full object-cover ring-1 ring-black/10 shrink-0"
                           onError={(e) => {
                             e.target.style.display = 'none';
                             if (e.target.nextSibling) e.target.nextSibling.style.display = 'flex';
                           }}
                         />
                       ) : null}
-                      <div className={`w-8 h-8 rounded-xl bg-brand-500/15 dark:bg-brand-500/20 text-brand-600 dark:text-brand-300 text-xs font-bold items-center justify-center shrink-0 border border-brand-500/30 ${item.student.avatarUrl ? 'hidden' : 'flex'}`}>
+                      <div className={`w-8 h-8 rounded-full bg-neutral-900 text-white text-xs font-bold items-center justify-center shrink-0 ${item.student.avatarUrl ? 'hidden' : 'flex'}`}>
                         {item.student.fullName.charAt(0)}
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                        <p className="text-xs font-bold text-neutral-950 group-hover:text-neutral-700 transition-colors">
                           {item.student.fullName}
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10px] text-neutral-600 font-medium">
                           {item.student.department} • Year {item.student.year || '1'}
                         </p>
                       </div>
                     </Link>
 
-                    <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-medium">
-                      <Star className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 fill-amber-400" />
+                    <div className="flex items-center gap-1 text-[11px] font-bold text-neutral-900 bg-white/90 px-2 py-0.5 rounded-full border border-black/5 shadow-2xs">
+                      <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
                       <span>{item.student.karmaScore?.toFixed(1) || '5.0'}</span>
                     </div>
                   </div>
@@ -562,15 +556,14 @@ export function DiscoverSkills() {
 
                 {/* Action buttons */}
                 <div className="pt-2">
-                  <Button
-                    variant="primary"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={() => handleOpenRequest(item)}
-                    className="w-full gap-1.5 !rounded-xl shadow-md shadow-brand-500/20"
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold transition-all shadow-xs cursor-pointer group-hover:scale-[1.02]"
                   >
                     <Repeat className="w-3.5 h-3.5" />
-                    Request Swap
-                  </Button>
+                    <span>Request Swap</span>
+                  </button>
                 </div>
               </div>
             ))}
@@ -597,24 +590,24 @@ export function DiscoverSkills() {
             </div>
           )}
 
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#080d1a] border border-slate-200 dark:border-slate-800 text-xs">
-            <p className="text-slate-400 dark:text-slate-500 font-medium uppercase tracking-wider text-[10px]">Peer Teacher</p>
-            <p className="font-bold text-slate-900 dark:text-white text-sm mt-0.5">{selectedTarget?.student.fullName}</p>
-            <p className="text-slate-500 dark:text-slate-400 mt-0.5">{selectedTarget?.student.department}</p>
+          <div className="p-4 rounded-2xl bg-[#ebe8e2] border border-black/10 text-xs">
+            <p className="text-neutral-500 font-semibold uppercase tracking-wider text-[10px]">Peer Teacher</p>
+            <p className="font-bold text-neutral-950 text-sm mt-0.5">{selectedTarget?.student.fullName}</p>
+            <p className="text-neutral-600 mt-0.5">{selectedTarget?.student.department}</p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-800 mb-1.5">
               Skill You Offer in Return (Optional)
             </label>
             <select
               value={selectedSkillOffered}
               onChange={(e) => setSelectedSkillOffered(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-sm text-slate-900 dark:text-white bg-white dark:bg-[#080d1a] focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+              className="w-full px-4 py-2.5 rounded-xl border border-black/10 text-xs text-neutral-900 bg-[#ebe8e2] focus:outline-none focus:ring-2 focus:ring-black/10"
             >
-              <option value="" className="bg-white dark:bg-slate-900 text-slate-500">-- No specific skill offered --</option>
+              <option value="" className="bg-[#ebe8e2] text-neutral-600">-- No specific skill offered --</option>
               {myTeaches.map((s) => (
-                <option key={s.skillId} value={s.skillId} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                <option key={s.skillId} value={s.skillId} className="bg-[#ebe8e2] text-neutral-900">
                   {s.skill?.name || 'Skill'} ({s.proficiency})
                 </option>
               ))}
@@ -631,18 +624,21 @@ export function DiscoverSkills() {
           />
 
           <div className="pt-2 flex justify-end gap-2.5">
-            <Button
-              variant="secondary"
-              size="sm"
+            <button
+              type="button"
               onClick={() => setRequestModalOpen(false)}
               disabled={sendingRequest}
-              className="!rounded-xl border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+              className="px-5 py-2 rounded-full border border-black/15 text-neutral-700 hover:text-black hover:border-black text-xs font-semibold transition-all cursor-pointer"
             >
               Cancel
-            </Button>
-            <Button variant="primary" size="sm" type="submit" loading={sendingRequest} className="!rounded-xl shadow-lg shadow-brand-500/25">
-              Submit Request
-            </Button>
+            </button>
+            <button
+              type="submit"
+              disabled={sendingRequest}
+              className="px-6 py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold transition-all shadow-xs cursor-pointer"
+            >
+              {sendingRequest ? 'Submitting...' : 'Submit Request'}
+            </button>
           </div>
         </form>
       </Modal>

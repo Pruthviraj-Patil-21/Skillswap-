@@ -13,7 +13,7 @@ import {
   updatePostSchema,
   createCommentSchema,
 } from '../controllers/posts.controller.js';
-import { authenticate, optionalAuthenticate } from '../middlewares/auth.middleware.js';
+import { authenticate, optionalAuthenticate, requireVerified } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validator.middleware.js';
 import { postMediaUpload } from '../middlewares/upload.middleware.js';
 
@@ -24,7 +24,7 @@ router.get('/', optionalAuthenticate, getPosts);
 router.get('/:postId', optionalAuthenticate, getPostById);
 
 // Create post
-router.post('/', authenticate, validate(createPostSchema), createPost);
+router.post('/', authenticate, requireVerified, validate(createPostSchema), createPost);
 
 // Update / delete post
 router.patch('/:postId', authenticate, validate(updatePostSchema), updatePost);
@@ -35,10 +35,10 @@ router.delete('/:postId', authenticate, deletePost);
 router.post('/:postId/like', authenticate, toggleLikePost);
 
 // Comments
-router.post('/:postId/comments', authenticate, validate(createCommentSchema), addComment);
+router.post('/:postId/comments', authenticate, requireVerified, validate(createCommentSchema), addComment);
 router.delete('/:postId/comments/:commentId', authenticate, deleteComment);
 
 // Media upload (up to 4 images/videos)
-router.post('/media', authenticate, postMediaUpload.array('media', 4), uploadPostMedia);
+router.post('/media', authenticate, requireVerified, postMediaUpload.array('media', 4), uploadPostMedia);
 
 export default router;

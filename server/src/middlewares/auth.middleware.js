@@ -53,8 +53,12 @@ export const requireVerified = (req, res, next) => {
     return next();
   }
 
-  if (process.env.REQUIRE_ADMIN_VERIFICATION === 'true' && !req.user.isVerified) {
-    return next(new ForbiddenError('Your student account is pending college verification. You will be notified once an administrator verifies your student status.'));
+  if (!req.user.isVerified || req.user.verificationStatus !== 'APPROVED') {
+    const isRejected = req.user.verificationStatus === 'REJECTED';
+    const msg = isRejected
+      ? `Your student verification was rejected: ${req.user.verificationNotes || 'Invalid or unverified institutional credentials.'} Please resubmit your enrollment documents.`
+      : 'Your student account is pending college verification. You will be notified once an administrator verifies your student status.';
+    return next(new ForbiddenError(msg));
   }
 
   next();
