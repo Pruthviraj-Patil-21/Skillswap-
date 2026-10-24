@@ -85,10 +85,8 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Desktop Controls: Theme Toggle & User / Auth Actions */}
+          {/* Desktop Controls: User / Auth Actions */}
           <div className="hidden md:flex items-center gap-3">
-            <ThemeToggle size="md" />
-
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
                 {isAdmin && (

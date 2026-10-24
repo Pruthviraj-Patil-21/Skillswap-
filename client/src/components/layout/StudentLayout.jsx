@@ -55,7 +55,7 @@ export function StudentLayout() {
   const avatarUrl = user?.profile?.avatarUrl ? getMediaUrl(user.profile.avatarUrl) : '';
 
   return (
-    <div className="relative min-h-screen bg-[#f4f1eb] dark:bg-[#070b14] text-neutral-900 dark:text-neutral-100 flex flex-col selection:bg-black selection:text-white transition-colors duration-200 overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#f4f1eb] dark:bg-[#070b14] text-neutral-900 dark:text-neutral-100 flex flex-col selection:bg-black selection:text-white transition-colors duration-200">
       {/* Global Common Background for entire Student Portal: 3D Student Cards Illustration */}
       <div
         className="fixed inset-0 bg-cover bg-center pointer-events-none opacity-50 dark:opacity-25 mix-blend-multiply dark:mix-blend-screen transition-opacity duration-700"
@@ -101,9 +101,6 @@ export function StudentLayout() {
                 Admin Console
               </Link>
             )}
-
-            {/* Theme Toggle Button */}
-            <ThemeToggle size="sm" />
 
             {/* Notifications Dropdown */}
             <div className="relative">

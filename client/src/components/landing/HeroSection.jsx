@@ -1,23 +1,25 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Menu, X, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Menu, X, Sparkles, CheckCircle2, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { getMediaUrl, getInitials } from '../../utils/media.js';
 import ParticleSimulation from '../hero/ParticleSimulation';
 
 export function HeroSection() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const portalPath = isAdmin ? '/admin' : '/student';
+  const avatarUrl = user?.profile?.avatarUrl ? getMediaUrl(user.profile.avatarUrl) : '';
 
   return (
     <main className="relative w-full min-h-screen bg-[#0d1017] p-2 sm:p-4 lg:p-6 flex flex-col justify-center items-center select-none transition-colors duration-200">
       {/* Large Rounded Hero Container faithfully following the reference editorial aesthetic */}
       <div className="relative w-full max-w-[1520px] min-h-[calc(100vh-1.5rem)] sm:min-h-[calc(100vh-2.5rem)] lg:h-[calc(100vh-3rem)] lg:max-h-[890px] bg-[#ebe8e2] rounded-[24px] sm:rounded-[36px] lg:rounded-[42px] overflow-hidden border border-black/[0.06] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.22)] flex flex-col justify-between">
 
-        {/* Subtle, expansive typographic watermark in background layer */}
+        {/* Subtle, expansive typographic watermark in background layer (positioned down behind headline) */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-8 sm:top-12 lg:top-14 flex items-center justify-center pointer-events-none select-none overflow-hidden z-10"
+          className="absolute inset-x-0 top-20 sm:top-28 lg:top-36 flex items-center justify-center pointer-events-none select-none overflow-hidden z-10"
         >
           <span className="text-[14vw] font-black tracking-[-0.04em] uppercase text-black/[0.04] leading-none font-display whitespace-nowrap select-none">
             SKILLSWAP
@@ -77,21 +79,62 @@ export function HeroSection() {
               )}
             </div>
 
-            {/* Right: Outlined Pill Button (desktop) */}
+            {/* Right: User / Auth Actions (desktop) */}
             <div className="hidden md:flex items-center gap-3">
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center px-5 py-1.5 sm:py-2 rounded-full border border-neutral-900/80 hover:border-black text-neutral-950 hover:bg-neutral-950 hover:text-white text-xs font-semibold tracking-wide transition-all duration-200"
-              >
-                Sign In
-              </Link>
-              {!isAuthenticated && (
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center px-5 py-1.5 sm:py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold tracking-wide transition-all duration-200"
-                >
-                  Get Started
-                </Link>
+              {isAuthenticated ? (
+                <div className="flex items-center gap-2.5">
+                  <Link
+                    to="/student/profile"
+                    title="Profile & Skills"
+                    className="inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1 rounded-full bg-[#dedad1] hover:bg-[#d8d3c9] border border-black/10 text-neutral-950 text-xs font-semibold tracking-wide transition-all duration-200 group shadow-2xs cursor-pointer"
+                  >
+                    <div className="w-7 h-7 rounded-full overflow-hidden bg-brand-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 ring-1 ring-black/10 group-hover:scale-105 transition-transform">
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={user?.fullName || 'Student'}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        getInitials(user?.fullName || 'Student')
+                      )}
+                    </div>
+                    <span className="max-w-[110px] truncate">
+                      {user?.fullName?.split(' ')[0] || (isAdmin ? 'Admin' : 'Student')}
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black text-white font-bold uppercase tracking-wider">
+                      Profile & Skills
+                    </span>
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="p-2 text-neutral-600 hover:text-rose-600 hover:bg-black/5 rounded-full transition-colors"
+                    title="Sign out"
+                    aria-label="Sign out"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center justify-center px-5 py-1.5 sm:py-2 rounded-full border border-neutral-900/80 hover:border-black text-neutral-950 hover:bg-neutral-950 hover:text-white text-xs font-semibold tracking-wide transition-all duration-200"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center justify-center px-5 py-1.5 sm:py-2 rounded-full bg-black text-white hover:bg-neutral-800 text-xs font-semibold tracking-wide transition-all duration-200"
+                  >
+                    Get Started
+                  </Link>
+                </div>
               )}
             </div>
 
@@ -130,21 +173,50 @@ export function HeroSection() {
                 Campus Features
               </a>
               <div className="pt-2 border-t border-black/10 flex flex-col gap-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full border border-neutral-900/80 text-neutral-950 hover:bg-black hover:text-white text-xs font-semibold tracking-wide"
-                >
-                  Sign In
-                </Link>
-                {!isAuthenticated && (
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold tracking-wide"
-                  >
-                    Get Started
-                  </Link>
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/student/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold tracking-wide shadow-xs"
+                    >
+                      Profile & Skills
+                    </Link>
+                    <Link
+                      to={portalPath}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center w-full px-5 py-2 rounded-full border border-neutral-900/80 text-neutral-950 hover:bg-black hover:text-white text-xs font-semibold tracking-wide"
+                    >
+                      Go to {isAdmin ? 'Admin Console' : 'Student Dashboard'}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        logout();
+                      }}
+                      className="inline-flex items-center justify-center w-full px-5 py-2 rounded-full border border-rose-300 text-rose-600 text-xs font-semibold tracking-wide hover:bg-rose-50 transition-colors"
+                    >
+                      Sign Out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full border border-neutral-900/80 text-neutral-950 hover:bg-black hover:text-white text-xs font-semibold tracking-wide"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex items-center justify-center w-full px-5 py-2.5 rounded-full bg-black text-white text-xs font-semibold tracking-wide"
+                    >
+                      Get Started
+                    </Link>
+                  </>
                 )}
               </div>
             </div>
@@ -199,7 +271,7 @@ export function HeroSection() {
         {/* LAYER 3: MAIN HANDSHAKE ARTWORK (FULL PAGE OBJECT ON LG)  */}
         {/* ======================================================== */}
         <div
-          className="relative lg:absolute lg:inset-0 -inset-x-2 w-[calc(100%+16px)] lg:h-full z-20 pointer-events-none flex items-center justify-center overflow-hidden my-2 sm:my-3 lg:my-0 translate-y-[2%] sm:translate-y-[3%] lg:translate-y-[5%]"
+          className="relative lg:absolute lg:inset-y-0 -inset-x-6 sm:-inset-x-8 lg:-inset-x-12 w-[calc(100%+48px)] sm:w-[calc(100%+64px)] lg:w-[calc(100%+96px)] lg:h-full z-20 pointer-events-none flex items-center justify-center overflow-hidden my-2 sm:my-3 lg:my-0 translate-y-[2%] sm:translate-y-[3%] lg:translate-y-[5%]"
         >
           <div className="relative w-full aspect-[16/9] lg:aspect-auto lg:h-full flex items-center justify-center">
             <div
@@ -268,10 +340,10 @@ export function HeroSection() {
                 style={{ animationDelay: '620ms' }}
               >
                 <Link
-                  to={isAuthenticated ? '/student/discover' : '/register'}
+                  to={isAuthenticated ? portalPath : '/register'}
                   className="inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-black text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                 >
-                  <span>Find Your Skill Partner</span>
+                  <span>{isAuthenticated ? 'Go to My Portal' : 'Find Your Skill Partner'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link

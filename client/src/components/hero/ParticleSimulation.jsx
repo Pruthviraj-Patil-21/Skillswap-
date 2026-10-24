@@ -27,6 +27,7 @@ export default function ParticleSimulation({
 }) {
   const canvasRef = useRef(null);
   const wrapperRef = useRef(null);
+  const gyroRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -47,13 +48,67 @@ export default function ParticleSimulation({
     let fitWidth = 0;
     let fitHeight = 0;
 
-    // Cached canvas rect for layout-free mouse coordinates
-    let cachedRect = null;
+    // Cached bounds for layout-free mouse coordinates and hero container reference
+    let baseRect = null;
+    let heroRect = null;
+    let heroCenterX = 0;
+    let heroCenterY = 0;
+
     const updateRect = () => {
-      if (canvas) {
-        cachedRect = canvas.getBoundingClientRect();
+      if (wrapper) {
+        baseRect = wrapper.getBoundingClientRect();
+      }
+      const heroContainer =
+        wrapper.closest("main > div") ||
+        wrapper.closest("main") ||
+        wrapper.parentElement ||
+        wrapper;
+      if (heroContainer) {
+        heroRect = heroContainer.getBoundingClientRect();
+        heroCenterX = heroRect.left + heroRect.width * 0.5;
+        heroCenterY = heroRect.top + heroRect.height * 0.5;
       }
     };
+
+    // Subtle rigid object translation state (NO ROTATION, NO TILT, NO BENDING)
+    let targetTx = 0;
+    let targetTy = 0;
+
+    let currentTx = 0;
+    let currentTy = 0;
+
+    let isGyroMoving = false;
+    let isTouch = false;
+
+    // Accessibility: prefers-reduced-motion check
+    let prefersReducedMotion = false;
+    let mql = null;
+    try {
+      mql = window.matchMedia("(prefers-reduced-motion: reduce)");
+      prefersReducedMotion = Boolean(mql.matches);
+    } catch {
+      prefersReducedMotion = false;
+    }
+
+    const onMotionPreferenceChange = (e) => {
+      prefersReducedMotion = Boolean(e.matches);
+      if (prefersReducedMotion) {
+        targetTx = 0;
+        targetTy = 0;
+        currentTx = 0;
+        currentTy = 0;
+        if (gyroRef.current) {
+          gyroRef.current.style.transform = "";
+        }
+      }
+    };
+    if (mql) {
+      if (typeof mql.addEventListener === "function") {
+        mql.addEventListener("change", onMotionPreferenceChange);
+      } else if (typeof mql.addListener === "function") {
+        mql.addListener(onMotionPreferenceChange);
+      }
+    }
 
     // Particle memory buffers (flat typed arrays for zero GC allocations during tick)
     let particleCount = 0;
@@ -365,10 +420,12 @@ export default function ParticleSimulation({
     function handleResize() {
       if (!canvas || !imgElement || isDestroyed) return;
       const rect = wrapper.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      const layoutW = wrapper.offsetWidth || rect.width;
+      const layoutH = wrapper.offsetHeight || rect.height;
+      if (!layoutW || !layoutH) return;
 
-      cssWidth = rect.width;
-      cssHeight = rect.height;
+      cssWidth = layoutW;
+      cssHeight = layoutH;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       renderWidth = Math.round(cssWidth * dpr);
@@ -385,13 +442,13 @@ export default function ParticleSimulation({
         gl.viewport(0, 0, renderWidth, renderHeight);
       }
 
-      // Full-bleed width coverage with slight overscan:
+      // Full-bleed width coverage with generous overscan:
       // Guarantees the handshake sleeves extend edge-to-edge past the container borders,
-      // completely eliminating any horizontal line gap on the men's hand side.
+      // completely eliminating any vertical line gap at the end of the object.
       const imgAspect = imgNaturalW / imgNaturalH;
-      const overscanX = 6 * dpr;
+      const overscanX = 36 * dpr;
 
-      fitWidth = Math.max(renderWidth + overscanX * 2, renderHeight * imgAspect);
+      fitWidth = Math.max(renderWidth + overscanX * 2, renderHeight * imgAspect + overscanX * 2);
       fitHeight = fitWidth / imgAspect;
       fitOffsetX = (renderWidth - fitWidth) / 2;
       fitOffsetY = (renderHeight - fitHeight) / 2;
@@ -455,23 +512,61 @@ export default function ParticleSimulation({
     // ─────────────────────────────────────────────────────────────
     // 4. Pointer Interaction
     // ─────────────────────────────────────────────────────────────
-    function updatePointer(clientX, clientY) {
-      if (!cachedRect) updateRect();
-      if (!cachedRect || !cachedRect.width || !cachedRect.height) return;
+    function updatePointer(clientX, clientY, pointerType) {
+      if (!baseRect || !baseRect.width || !baseRect.height || !heroRect) updateRect();
+      if (!baseRect || !baseRect.width || !baseRect.height) return;
 
-      const px = (clientX - cachedRect.left) * dpr;
-      const py = (clientY - cachedRect.top) * dpr;
+      // Keep artwork stable on touch devices
+      if (pointerType === "touch") {
+        isTouch = true;
+      }
 
-      const inside =
-        clientX >= cachedRect.left - 40 &&
-        clientX <= cachedRect.right + 40 &&
-        clientY >= cachedRect.top - 40 &&
-        clientY <= cachedRect.bottom + 40;
+      // Gyroscope cursor tracking across hero container reference
+      if (heroRect && heroRect.width > 0 && heroRect.height > 0) {
+        const insideHero =
+          clientX >= heroRect.left &&
+          clientX <= heroRect.right &&
+          clientY >= heroRect.top &&
+          clientY <= heroRect.bottom;
 
-      if (inside) {
+        if (insideHero && !prefersReducedMotion && !isTouch) {
+          const halfHeroW = heroRect.width * 0.5;
+          const halfHeroH = heroRect.height * 0.5;
+
+          // Normalized offset from hero container center: [-1.0, 1.0]
+          const nx = Math.max(-1, Math.min(1, (clientX - heroCenterX) / (halfHeroW || 1)));
+          const ny = Math.max(-1, Math.min(1, (clientY - heroCenterY) / (halfHeroH || 1)));
+
+          // Entire artwork shifts as one flat rigid object (6 to 12px horizontal, 4 to 8px vertical)
+          // NO ROTATION, NO TILT, NO SKEW, NO PERSPECTIVE
+          targetTx = nx * 9.0;
+          targetTy = ny * 6.0;
+          isGyroMoving = true;
+        } else {
+          // Outside hero area: smoothly return to original resting position
+          targetTx = 0;
+          targetTy = 0;
+        }
+      }
+
+      // ─────────────────────────────────────────────────────────
+      // Coordinate mapping for particle simulation:
+      // Invert the rigid translation so particles scatter
+      // exactly under the cursor tip with zero offset or drift.
+      // ─────────────────────────────────────────────────────────
+      const px = (clientX - baseRect.left - currentTx) * dpr;
+      const py = (clientY - baseRect.top - currentTy) * dpr;
+
+      const margin = 40 * dpr;
+      const insideCanvas =
+        px >= -margin &&
+        px <= renderWidth + margin &&
+        py >= -margin &&
+        py <= renderHeight + margin;
+
+      if (insideCanvas) {
         cursor.active = true;
         if (cursor.lastX !== -9999) {
-          // Velocity smoothing for immediate, non-laggy response
           cursor.vx = (px - cursor.x) * 0.6 + cursor.vx * 0.4;
           cursor.vy = (py - cursor.y) * 0.4 + cursor.vy * 0.6;
         } else {
@@ -484,12 +579,21 @@ export default function ParticleSimulation({
         cursor.lastY = py;
         wake();
       } else {
-        onPointerLeave();
+        cursor.active = false;
+        cursor.x = -9999;
+        cursor.y = -9999;
+        cursor.lastX = -9999;
+        cursor.lastY = -9999;
+        cursor.vx = 0;
+        cursor.vy = 0;
+        if (isGyroMoving || currentTx !== 0 || currentTy !== 0) {
+          wake();
+        }
       }
     }
 
-    const onPointerMove = (e) => updatePointer(e.clientX, e.clientY);
-    const onPointerDown = (e) => updatePointer(e.clientX, e.clientY);
+    const onPointerMove = (e) => updatePointer(e.clientX, e.clientY, e.pointerType);
+    const onPointerDown = (e) => updatePointer(e.clientX, e.clientY, e.pointerType);
 
     const onPointerLeave = () => {
       cursor.active = false;
@@ -499,6 +603,11 @@ export default function ParticleSimulation({
       cursor.lastY = -9999;
       cursor.vx = 0;
       cursor.vy = 0;
+
+      // Smoothly return artwork to original resting position
+      targetTx = 0;
+      targetTy = 0;
+      wake();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -506,6 +615,7 @@ export default function ParticleSimulation({
     window.addEventListener("pointerup", onPointerLeave, { passive: true });
     window.addEventListener("pointercancel", onPointerLeave, { passive: true });
     window.addEventListener("blur", onPointerLeave);
+    document.addEventListener("mouseleave", onPointerLeave);
     window.addEventListener("scroll", updateRect, { passive: true });
     window.addEventListener("resize", updateRect, { passive: true });
     canvas.addEventListener("pointerenter", updateRect, { passive: true });
@@ -526,139 +636,183 @@ export default function ParticleSimulation({
 
     function tick(timestamp) {
       rafId = null;
-      if (isDestroyed || renderWidth === 0 || particleCount === 0) return;
+      if (isDestroyed) return;
 
       // Delta time capped at 33ms to ensure consistent physics across 60Hz and 144Hz
       const dt = Math.min((timestamp - lastTime) / 1000, 0.033) || 0.016;
       lastTime = timestamp;
       const dtFactor = dt * 60; // 1.0 at 60 FPS
 
-      const interactionRadiusPx = (Number(radius) || 65) * dpr;
-      const radiusSq = interactionRadiusPx * interactionRadiusPx;
-      const scatterBase = (Number(strength) || 3.8) * dpr;
-      // Direct kinematic return rate: 1st-order exponential decay eliminates all harmonic wobble, wave ripple, and jelly effect
-      const returnRate = 1 - Math.exp(-18.0 * dt);
-      const velDecay = Math.pow(0.55, dtFactor);
+      // Step G: Rigid whole-object translation (NO ROTATION, NO BENDING, NO PERSPECTIVE)
+      if (gyroRef.current) {
+        if (prefersReducedMotion) {
+          currentTx = 0;
+          currentTy = 0;
+          gyroRef.current.style.transform = "";
+          isGyroMoving = false;
+        } else {
+          // Critically damped ease: settles smoothly in ~180ms with ZERO wobble, ZERO liquid ripple
+          const gyroEase = 1 - Math.exp(-7.5 * dt);
+          currentTx += (targetTx - currentTx) * gyroEase;
+          currentTy += (targetTy - currentTy) * gyroEase;
 
-      // Step A: Cursor interaction via spatial grid (fast, scalable to tens of thousands of particles)
-      if (cursor.active && cursor.x !== -9999 && grid.length > 0) {
-        const cx = cursor.x;
-        const cy = cursor.y;
-        const cursorSpeed = Math.hypot(cursor.vx, cursor.vy);
-        const cvx = cursor.vx * 0.14;
-        const cvy = cursor.vy * 0.14;
+          const diffTx = Math.abs(targetTx - currentTx);
+          const diffTy = Math.abs(targetTy - currentTy);
 
-        const minGx = Math.max(0, Math.floor((cx - interactionRadiusPx) / cellSize));
-        const maxGx = Math.min(gridCols - 1, Math.floor((cx + interactionRadiusPx) / cellSize));
-        const minGy = Math.max(0, Math.floor((cy - interactionRadiusPx) / cellSize));
-        const maxGy = Math.min(gridRows - 1, Math.floor((cy + interactionRadiusPx) / cellSize));
+          if (diffTx <= 0.15 && diffTy <= 0.15) {
+            currentTx = targetTx;
+            currentTy = targetTy;
+          }
 
-        for (let gy = minGy; gy <= maxGy; gy++) {
-          const rowOffset = gy * gridCols;
-          for (let gx = minGx; gx <= maxGx; gx++) {
-            const cell = grid[rowOffset + gx];
-            if (!cell) continue;
+          const isAtOrigin = currentTx === 0 && currentTy === 0;
 
-            for (let c = 0; c < cell.length; c++) {
-              const i = cell[c];
-              let dx = posX[i] - cx;
-              let dy = posY[i] - cy;
-              let distSq = dx * dx + dy * dy;
+          if (isAtOrigin && targetTx === 0 && targetTy === 0) {
+            gyroRef.current.style.transform = "";
+            isGyroMoving = false;
+          } else {
+            // Rigid 2D translation only: whole object moves together as flat plane
+            gyroRef.current.style.transform = `translate3d(${currentTx.toFixed(2)}px, ${currentTy.toFixed(2)}px, 0px)`;
+            isGyroMoving = diffTx > 0.15 || diffTy > 0.15 || targetTx !== 0 || targetTy !== 0;
+          }
+        }
+      }
 
-              if (distSq < radiusSq) {
-                let dist = Math.sqrt(distSq);
+      // Step A, B & C: Particle Simulation & Render Frame (when particles are loaded)
+      if (renderWidth > 0 && particleCount > 0) {
+        const interactionRadiusPx = (Number(radius) || 65) * dpr;
+        const radiusSq = interactionRadiusPx * interactionRadiusPx;
+        const scatterBase = (Number(strength) || 3.8) * dpr;
+        // Direct kinematic return rate: 1st-order exponential decay eliminates all harmonic wobble, wave ripple, and jelly effect
+        const returnRate = 1 - Math.exp(-18.0 * dt);
+        const velDecay = Math.pow(0.55, dtFactor);
 
-                // Zero division safe center fallback
-                if (dist < 0.001) {
-                  dx = Math.cos(seedAngle[i]);
-                  dy = Math.sin(seedAngle[i]);
-                  dist = 1;
-                }
+        // Step A: Cursor interaction via spatial grid (fast, scalable to tens of thousands of particles)
+        if (cursor.active && cursor.x !== -9999 && grid.length > 0) {
+          const cx = cursor.x;
+          const cy = cursor.y;
+          const cursorSpeed = Math.hypot(cursor.vx, cursor.vy);
+          const cvx = cursor.vx * 0.14;
+          const cvy = cursor.vy * 0.14;
 
-                // Smooth cubic falloff
-                const normDist = dist / interactionRadiusPx;
-                const falloff = 1 - normDist;
-                const smoothFalloff = falloff * falloff * (3 - 2 * falloff);
+          const minGx = Math.max(0, Math.floor((cx - interactionRadiusPx) / cellSize));
+          const maxGx = Math.min(gridCols - 1, Math.floor((cx + interactionRadiusPx) / cellSize));
+          const minGy = Math.max(0, Math.floor((cy - interactionRadiusPx) / cellSize));
+          const maxGy = Math.min(gridRows - 1, Math.floor((cy + interactionRadiusPx) / cellSize));
 
-                // CENTER DIFFUSION:
-                // Eliminates hollow circular ring / donut hole completely.
-                // Near the center, particles diffuse along individual seed angles rather than purely radial.
-                const centerBlend = Math.max(0, 1 - dist / (28 * dpr));
-                const baseAngle = Math.atan2(dy, dx);
-                const angle =
-                  baseAngle * (1 - centerBlend * 0.78) +
-                  seedAngle[i] * (centerBlend * 0.78) +
-                  angleJitter[i] * (1 - centerBlend * 0.5);
+          for (let gy = minGy; gy <= maxGy; gy++) {
+            const rowOffset = gy * gridCols;
+            for (let gx = minGx; gx <= maxGx; gx++) {
+              const cell = grid[rowOffset + gx];
+              if (!cell) continue;
 
-                // Controlled impulse: doesn't explode when still, responds crisp and light on motion
-                const impulse =
-                  (smoothFalloff * scatterBase + Math.min(cursorSpeed * 0.08, scatterBase * 1.2)) *
-                  (speedMult[i] / mass[i]) *
-                  dtFactor;
+              for (let c = 0; c < cell.length; c++) {
+                const i = cell[c];
+                let dx = posX[i] - cx;
+                let dy = posY[i] - cy;
+                let distSq = dx * dx + dy * dy;
 
-                velX[i] += Math.cos(angle) * impulse + cvx * smoothFalloff * dtFactor;
-                velY[i] += Math.sin(angle) * impulse + cvy * smoothFalloff * dtFactor;
+                if (distSq < radiusSq) {
+                  let dist = Math.sqrt(distSq);
 
-                if (!activeFlags[i]) {
-                  activeFlags[i] = 1;
-                  activeIndices[activeCount++] = i;
+                  // Zero division safe center fallback
+                  if (dist < 0.001) {
+                    dx = Math.cos(seedAngle[i]);
+                    dy = Math.sin(seedAngle[i]);
+                    dist = 1;
+                  }
+
+                  // Smooth cubic falloff
+                  const normDist = dist / interactionRadiusPx;
+                  const falloff = 1 - normDist;
+                  const smoothFalloff = falloff * falloff * (3 - 2 * falloff);
+
+                  // CENTER DIFFUSION:
+                  // Eliminates hollow circular ring / donut hole completely.
+                  // Near the center, particles diffuse along individual seed angles rather than purely radial.
+                  const centerBlend = Math.max(0, 1 - dist / (28 * dpr));
+                  const baseAngle = Math.atan2(dy, dx);
+                  const angle =
+                    baseAngle * (1 - centerBlend * 0.78) +
+                    seedAngle[i] * (centerBlend * 0.78) +
+                    angleJitter[i] * (1 - centerBlend * 0.5);
+
+                  // Controlled impulse: doesn't explode when still, responds crisp and light on motion
+                  const impulse =
+                    (smoothFalloff * scatterBase + Math.min(cursorSpeed * 0.08, scatterBase * 1.2)) *
+                    (speedMult[i] / mass[i]) *
+                    dtFactor;
+
+                  velX[i] += Math.cos(angle) * impulse + cvx * smoothFalloff * dtFactor;
+                  velY[i] += Math.sin(angle) * impulse + cvy * smoothFalloff * dtFactor;
+
+                  if (!activeFlags[i]) {
+                    activeFlags[i] = 1;
+                    activeIndices[activeCount++] = i;
+                  }
                 }
               }
             }
           }
         }
-      }
 
-      // Decay cursor velocity
-      cursor.vx *= 0.82;
-      cursor.vy *= 0.82;
+        // Decay cursor velocity
+        cursor.vx *= 0.82;
+        cursor.vy *= 0.82;
 
-      // Step B: Direct 1st-order kinematic return integration (NO JELLY, NO OSCILLATION)
-      let nextActiveCount = 0;
+        // Step B: Direct 1st-order kinematic return integration (NO JELLY, NO OSCILLATION)
+        let nextActiveCount = 0;
 
-      for (let a = 0; a < activeCount; a++) {
-        const i = activeIndices[a];
+        for (let a = 0; a < activeCount; a++) {
+          const i = activeIndices[a];
 
-        const hdx = homeX[i] - posX[i];
-        const hdy = homeY[i] - posY[i];
+          const hdx = homeX[i] - posX[i];
+          const hdy = homeY[i] - posY[i];
 
-        // Direct kinematic return: straight-line trajectory, zero harmonic oscillation, ZERO JELLY
-        posX[i] += hdx * returnRate;
-        posY[i] += hdy * returnRate;
+          // Direct kinematic return: straight-line trajectory, zero harmonic oscillation, ZERO JELLY
+          posX[i] += hdx * returnRate;
+          posY[i] += hdy * returnRate;
 
-        // Rapidly decay residual scatter impulse so particle glides straight home
-        velX[i] *= velDecay;
-        velY[i] *= velDecay;
-        posX[i] += velX[i] * dtFactor;
-        posY[i] += velY[i] * dtFactor;
+          // Rapidly decay residual scatter impulse so particle glides straight home
+          velX[i] *= velDecay;
+          velY[i] *= velDecay;
+          posX[i] += velX[i] * dtFactor;
+          posY[i] += velY[i] * dtFactor;
 
-        glPosData[i * 2] = posX[i];
-        glPosData[i * 2 + 1] = posY[i];
+          glPosData[i * 2] = posX[i];
+          glPosData[i * 2 + 1] = posY[i];
 
-        const distToHomeSq = (homeX[i] - posX[i]) ** 2 + (homeY[i] - posY[i]) ** 2;
-        const speedSq = velX[i] * velX[i] + velY[i] * velY[i];
+          const distToHomeSq = (homeX[i] - posX[i]) ** 2 + (homeY[i] - posY[i]) ** 2;
+          const speedSq = velX[i] * velX[i] + velY[i] * velY[i];
 
-        // Crisp snap-to-home threshold: settles cleanly without wobble
-        if (distToHomeSq < 0.25 * dpr * dpr && speedSq < 0.08 * dpr * dpr) {
-          posX[i] = homeX[i];
-          posY[i] = homeY[i];
-          velX[i] = 0;
-          velY[i] = 0;
-          activeFlags[i] = 0;
-          glPosData[i * 2] = homeX[i];
-          glPosData[i * 2 + 1] = homeY[i];
-        } else {
-          activeIndices[nextActiveCount++] = i;
+          // Crisp snap-to-home threshold: settles cleanly without wobble
+          if (distToHomeSq < 0.25 * dpr * dpr && speedSq < 0.08 * dpr * dpr) {
+            posX[i] = homeX[i];
+            posY[i] = homeY[i];
+            velX[i] = 0;
+            velY[i] = 0;
+            activeFlags[i] = 0;
+            glPosData[i * 2] = homeX[i];
+            glPosData[i * 2 + 1] = homeY[i];
+          } else {
+            activeIndices[nextActiveCount++] = i;
+          }
         }
+
+        activeCount = nextActiveCount;
+
+        // Step C: Render Frame
+        renderFrame();
       }
 
-      activeCount = nextActiveCount;
+      // Loop continues smoothly until all particles have cleanly returned home and gyro motion has settled
+      const needsGyroTick =
+        isGyroMoving ||
+        currentTx !== 0 ||
+        currentTy !== 0 ||
+        targetTx !== 0 ||
+        targetTy !== 0;
 
-      // Step C: Render Frame
-      renderFrame();
-
-      // Loop continues smoothly until all particles have cleanly returned home
-      if (activeCount > 0 || cursor.active) {
+      if (activeCount > 0 || cursor.active || needsGyroTick) {
         rafId = requestAnimationFrame(tick);
       }
     }
@@ -768,12 +922,20 @@ export default function ParticleSimulation({
         rafId = null;
       }
 
+      if (mql) {
+        if (typeof mql.removeEventListener === "function") {
+          mql.removeEventListener("change", onMotionPreferenceChange);
+        } else if (typeof mql.removeListener === "function") {
+          mql.removeListener(onMotionPreferenceChange);
+        }
+      }
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerLeave);
       window.removeEventListener("pointercancel", onPointerLeave);
       window.removeEventListener("blur", onPointerLeave);
+      document.removeEventListener("mouseleave", onPointerLeave);
       window.removeEventListener("scroll", updateRect);
       window.removeEventListener("resize", updateRect);
       canvas.removeEventListener("pointerenter", updateRect);
@@ -793,7 +955,9 @@ export default function ParticleSimulation({
 
   return (
     <div ref={wrapperRef} className={`particle-simulation ${className}`.trim()}>
-      <canvas ref={canvasRef} />
+      <div ref={gyroRef} className="particle-simulation-gyro">
+        <canvas ref={canvasRef} />
+      </div>
     </div>
   );
 }

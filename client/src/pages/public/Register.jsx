@@ -24,8 +24,18 @@ import { api } from '../../services/api.js';
 import { AuthBackgroundRibbon } from '../../components/auth/AuthBackgroundRibbon.jsx';
 
 export function Register() {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      if (['PLATFORM_ADMIN', 'COLLEGE_ADMIN', 'TECHNICAL_ADMIN'].includes(user.role)) {
+        navigate('/admin', { replace: true });
+      } else {
+        navigate('/student', { replace: true });
+      }
+    }
+  }, [user, navigate]);
 
   // Multi-step onboarding:
   // Step 1: Account credentials

@@ -127,8 +127,6 @@ export function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            <ThemeToggle size="sm" />
-
             <Link
               to="/student"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/60 transition-all"
